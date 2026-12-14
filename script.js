@@ -58,6 +58,7 @@ const TOTAL_QUESTIONS = 54;
 
 let activeRoom = null;
 const preview = !classroomMode && params.get("preview") === "1";
+window.geometryTeacherPreview = preview;
 const hasPin = !!(config.pinHash || config.legacyPin);
 async function hashPin(id,pin){
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id+':'+pin));
@@ -366,6 +367,7 @@ function enterRoom(roomId) {
     }
 
     checkRoomProgress(roomId);
+    if (preview) renderTeacherChallengeReference(roomId);
 }
 
 /* ========================================
@@ -477,6 +479,37 @@ function useHint(roomId) {
    MASTER VAULT
 ======================================== */
 
+function renderTeacherChallengeReference(roomId) {
+    const host = $(roomId ? "challenge-content" : "final-challenge");
+    if (!host) return;
+    const old = document.getElementById("teacher-challenge-reference");
+    if (old) old.remove();
+    if (!preview) return;
+    const answers = {1:["B, A, C, A, B, C, A, B, C, A", "Secret key: 27"],2:["9, 10, 73", "Secret key: 41"],3:["10, 5, 18, 8 → JERH", "Secret key: 63"],4:["(2, 2)", "Secret key: 18"],5:["A: SAS; B: HL; C: AAS; D: SSS; E: Not enough; F: ASA", "Secret key: 52"],6:["20, 35, 35", "Secret key: 36"]};
+    const panel = document.createElement("details");
+    panel.id = "teacher-challenge-reference";
+    panel.className = "panel";
+    const summary = document.createElement("summary");
+    summary.textContent = roomId ? "Reveal Challenge Answers" : "Reveal Vault Combination";
+    summary.style.cursor = "pointer";
+    summary.style.fontWeight = "bold";
+    panel.append(summary);
+    for (const line of (roomId ? answers[roomId] : ["27 + 36 = 63; 52 − 41 = 11; 63 + 18 = 81", "Final combination: 631181"])) {
+        const item = document.createElement("p"); item.textContent = line; panel.append(item);
+    }
+    host.before(panel);
+    if(roomId) {
+        const toolbar = $("question-container");
+        const button = document.createElement("button");
+        button.type = "button"; button.className = "secondary-button";
+        button.textContent = "Reveal Challenge Answers";
+        button.id = "teacher-challenge-toolbar-button";
+        document.getElementById(button.id)?.remove();
+        button.onclick = () => { panel.open = true; panel.scrollIntoView({behavior:"smooth"}); };
+        toolbar.insertBefore(button, toolbar.children[1] || null);
+    }
+}
+
 function enterVault() {
     if (!state) return;
 
@@ -489,6 +522,7 @@ function enterVault() {
 
     if (typeof window.renderFinalChallenge === "function") {
         window.renderFinalChallenge();
+        if (preview) renderTeacherChallengeReference(null);
     } else {
         $("final-challenge").textContent =
             "The Master Vault challenge will be installed next.";
@@ -618,7 +652,7 @@ function updateTeacherPanel(){
 function teacherSettings(){
  if(classroomMode)return;
  const action=prompt("Teacher controls: enter 1 for preview, 2 to toggle approval, 3 to reset mission.");
- if(action==="1")window.open(location.pathname+"?preview=1","_blank","noopener");
+ if(action==="1")window.open(location.pathname+"?preview=1&v=2225","_blank","noopener");
  if(action==="2"){approvalRequired=!(state?state.approvalRequired!==false:approvalRequired);if(state){state.approvalRequired=approvalRequired;saveProgress();}alert("Teacher approval "+(approvalRequired?"required":"disabled"));}
  if(action==="3"&&confirm("Erase this device's saved mission?")){localStorage.removeItem(STORAGE_KEY);location.reload();}
 }
@@ -630,7 +664,7 @@ function setupPublic(){
  if(classroomMode){$('teacher-setup').hidden=true;}
  $('teacher-access').onclick=()=>{if(classroomMode)return;$('teacher-setup').hidden=false;$('teacher-setup').scrollIntoView();};
  $('student-access').onclick=()=>{$('teacher-setup').hidden=true;$('team-setup').scrollIntoView();};
- $('preview-access').href=location.pathname+'?preview=1';
+ $('preview-access').href=location.pathname+'?preview=1&v=2225';
  $('classroom-summary').textContent=(config.teacher?config.teacher+' • ':'')+(config.school?config.school+' • ':'')+(config.days===0?'Self-paced':config.days+' day(s), '+config.minutes+' minutes per day')+' • Approval '+(approvalRequired?'required':'not required');
  form.onsubmit=async e=>{e.preventDefault();if(classroomMode)return;const f=new FormData(form);const pin=String(f.get('pin')||'');if((f.has('approval')||Number(f.get('days'))===2)&&!/^\d{4}$/.test(pin)){ $('link-status').textContent='Enter a four-digit classroom PIN for approval or the two-day checkpoint.';return;}const c={id:crypto.randomUUID(),teacher:f.get('teacher'),school:f.get('school'),days:Number(f.get('days')),minutes:Number(f.get('minutes')),approval:f.has('approval'),hints:f.has('hints'),penalty:Number(f.get('penalty')),cooldown:Number(f.get('cooldown'))};if(pin){try{c.pinHash=await hashPin(c.id,pin);}catch(e){$('link-status').textContent='PIN verification requires HTTPS. Open the hosted website.';return;}}const u=new URL(location.pathname,location.origin);u.searchParams.set('classroom',JSON.stringify(c));$('classroom-link').value=u.href;$('link-status').textContent='Classroom link ready. Copy it into your learning management system.';};
  $('copy-link').onclick=async()=>{const v=$('classroom-link');if(!v.value)return;try{await navigator.clipboard.writeText(v.value);$('link-status').textContent='Link copied.';}catch(e){v.select();$('link-status').textContent='Press Ctrl+C to copy the selected link.';}};
