@@ -31,6 +31,27 @@ function matching(root,id){const patterns=[['A','SAS',[0,1],[0]],['B','HL',[0,2]
 
 function similarity(root,id){locks(root,id,[['Similar right triangles have legs 6 and 8 in the smaller triangle. The larger triangle has corresponding leg 15 instead of 6. Find its other leg.',20,r=>{diagram(r,`<path d="M20 135 V99 L68 135 Z M20 127 h8 v8 M120 135 V45 L240 135 Z M120 125 h10 v10"/>${label(10,118,'6')}${label(44,153,'8')}${label(105,90,'15')}${label(180,153,'?')}`);}],['Two similar rectangles have areas 126 and 350. A side of the smaller rectangle is 21. Find its corresponding larger side.',35,r=>diagram(r,`<rect x="25" y="65" width="105" height="30"/><rect x="140" y="45" width="175" height="50"/>${label(77,85,'126')}${label(227,75,'350')}${label(77,112,'21')}${label(227,112,'?')}`)],['A 5-foot pole casts an 8-foot shadow. A tree casts a 56-foot shadow at the same time. Find the tree height.',35,r=>{diagram(r,`<path d="M25 135 V120 L49 135 Z M100 135 V30 L268 135 Z"/><path d="M100 30 l-18 35 h36 Z M100 48 l-24 40 h48 Z"/>${label(15,125,'5')}${label(37,153,'8')}${label(87,100,'?')}${label(184,153,'56')}`);}]]);}
 const newHints={2:'Use area = πr², arc length = (angle/360)·2πr, and half the intercepted arc.',3:'Use the Pythagorean theorem for the first two and SOH CAH TOA for the last two.',5:'Check whether the marked side lies between the angles. HL requires right triangles.',6:'Lengths scale linearly; area scales by the square of the linear factor.'};Object.entries(newHints).forEach(([id,h])=>puzzles[id].hint=h);
+// Teacher-only answer reference; does not change puzzle state.
+const teacherAnswers = {
+  1: ['1. B — 2y = −x + 4','2. A — x + 2y = 8','3. C — (0,0) to (2,4)','4. A — y = 2x − 7','5. B — x + 2y = 6','6. C — y = x/3','7. A — 3y = x + 9','8. B — y = −4/3 x','9. C — x = 5','10. A — x = −2'],
+  2: ['Wheel 1: 9','Wheel 2: 10','Wheel 3: 73'],
+  3: ['Missing sides: 10, 5, 18, 8','Cipher: JERH'],
+  4: ['Final coordinates: (2, 2)'],
+  5: ['Pair A: SAS','Pair B: HL','Pair C: AAS','Pair D: SSS','Pair E: Not enough','Pair F: ASA'],
+  6: ['Lock 1: 20','Lock 2: 35','Lock 3: 35']
+};
+function teacherReveal(root,id){
+  if(window.geometryTeacherPreview !== true) return;
+  const panel=el('section',undefined,'panel');
+  panel.style.margin='12px 0';
+  const content=el('div'); content.hidden=true;
+  const title=id?'Challenge Answers':'Vault Combination';
+  const toggle=btn('Reveal '+title,()=>{content.hidden=!content.hidden;toggle.textContent=(content.hidden?'Reveal ':'Hide ')+title;toggle.setAttribute('aria-expanded',String(!content.hidden));});
+  toggle.setAttribute('aria-expanded','false');
+  const lines=id?[...teacherAnswers[id],'Secret key: '+puzzles[id].key]:['Keys 1 + 6: 27 + 36 = 63','Key 5 − key 2: 52 − 41 = 11','Keys 3 + 4: 63 + 18 = 81','Final combination: 631181'];
+  for(const line of lines) content.append(el('p',line));
+  panel.append(toggle,content); root.prepend(panel);
+}
 window.renderChallenge=function(id){const root=document.getElementById('challenge-content');if(!root||!puzzles[id])return;root.replaceChildren();if(isRoomComplete(id)){root.append(el('h3','Challenge completed'),el('p','Secret key: '+state.keys[id]));return;}root.append(el('h3',puzzles[id].title));if(id===1||id===4)root.append(el('p',puzzles[id].intro));({1:maze,2:circle,3:cipher,4:coordinates,5:matching,6:similarity})[id](root,id);hint(root,id);};
 window.renderFinalChallenge=function(){const root=document.getElementById('final-challenge');if(!root)return;root.replaceChildren(el('h3','The Master Vault'),el('p','Enter six digits: first add keys 1 and 6, then subtract key 2 from key 5, then add keys 3 and 4. Each result must occupy two digits.'));let code='';const display=el('div','□□□□□□');display.style.cssText='font-size:32px;letter-spacing:8px;text-align:center;border:3px double #c8a65b;padding:20px;margin:12px 0';root.append(display);const g=el('div',undefined,'maze-grid');g.style.gridTemplateColumns='repeat(3,1fr)';const draw=()=>display.textContent=code.padEnd(6,'□');for(const v of ['1','2','3','4','5','6','7','8','9','Clear','0','⌫'])g.append(btn(v,()=>{if(v==='Clear')code='';else if(v==='⌫')code=code.slice(0,-1);else if(code.length<6)code+=v;draw();},'maze-cell'));root.append(g);const f=feedback(root);root.append(btn('Open Master Vault',()=>{const k=[1,2,3,4,5,6].map(n=>Number(state.keys[n]));const expected=[k[0]+k[5],k[4]-k[1],k[2]+k[3]].map(n=>String(n).padStart(2,'0')).join('');if(code===expected)completeMission();else f('Vault remains locked. Check your calculations.',false);},'primary-button'),btn('Return to dashboard',()=>showDashboard()));};
 })();
