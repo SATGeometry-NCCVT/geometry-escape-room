@@ -1,0 +1,32 @@
+/* V2.5: responsive layout and keyboard accessibility; screen only. */
+@media screen {
+  .skip-link { position:absolute; top:8px; left:8px; z-index:10000; padding:12px; background:#e5c477; color:#080f1c; transform:translateY(-200%); }
+  .skip-link:focus { transform:none; }
+  :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible { outline:3px solid #e5c477; outline-offset:3px; }
+  :is(button,input,select,textarea,a.secondary-button,a.reference-sheet-link) { max-width:100%; }
+  :is(button,a.secondary-button,a.reference-sheet-link,summary) { min-height:44px; overflow-wrap:anywhere; }
+  :is(input,select,textarea) { min-height:44px; font-size:16px; }
+  :is(main,section,article,.panel,.question-card,.challenge-panel,.room-card,.room-grid,.dashboard-stats,.mission-stats,.key-inventory) { min-width:0; overflow-wrap:anywhere; }
+  :is(img,svg,canvas) { max-width:100%; }
+  img { height:auto; }
+  .room-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .mission-stats,.dashboard-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #classroom-form > * { min-width:0; }
+  @media (max-width:900px) { .room-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:600px) {
+    .container { padding:12px; }
+    .room-grid { grid-template-columns:minmax(0,1fr); }
+    .hero h1,#victory-screen h1 { font-size:clamp(1.7rem,7vw,2.5rem); letter-spacing:1px; }
+    .question-card,.challenge-panel,#challenge-container,#victory-screen { padding:12px; }
+    #classroom-form { grid-template-columns:minmax(0,1fr) !important; }
+    .code-input { letter-spacing:4px; font-size:24px; }
+    .maze-cell { padding:3px; }
+    #challenge-content,#final-challenge { overflow-x:auto; }
+    .top-bar { padding:12px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    *,*::before,*::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
+}
+@media print { .skip-link { display:none !important; } }
