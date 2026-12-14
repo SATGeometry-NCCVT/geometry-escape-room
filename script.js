@@ -7,9 +7,10 @@
 ======================================== */
 
 const params = new URLSearchParams(location.search);
+const classroomMode = params.has("classroom");
 function readConfig(){
  let c={}; try{c=JSON.parse(params.get('classroom')||'{}')||{};}catch(e){}
- return {id:typeof c.id==='string'&&/^[a-z0-9-]{1,60}$/.test(c.id)?c.id:'default', teacher:String(c.teacher||'').slice(0,80),school:String(c.school||'').slice(0,80), days:[1,2,0].includes(c.days)?c.days:2, minutes:[45,60,75,90,120,180].includes(c.minutes)?c.minutes:90, approval:c.approval===true, hints:c.hints!==false, penalty:[0,30,60,120].includes(c.penalty)?c.penalty:60,cooldown:[0,15,30,60].includes(c.cooldown)?c.cooldown:30,pin:/^\d{4}$/.test(c.pin)?c.pin:''};
+ return {id:typeof c.id==='string'&&/^[a-z0-9-]{1,60}$/.test(c.id)?c.id:'default', teacher:String(c.teacher||'').slice(0,80),school:String(c.school||'').slice(0,80), days:[1,2,0].includes(c.days)?c.days:2, minutes:[45,60,75,90,120,180].includes(c.minutes)?c.minutes:90, approval:c.approval===true, hints:c.hints!==false, penalty:[0,30,60,120].includes(c.penalty)?c.penalty:60,cooldown:[0,15,30,60].includes(c.cooldown)?c.cooldown:30,pinHash:/^[a-f0-9]{64}$/.test(c.pinHash)?c.pinHash:'', legacyPin:/^\d{4}$/.test(c.pin)?c.pin:''};
 }
 const config=readConfig();
 const STORAGE_KEY='starkGeometryPublic22:'+config.id;
@@ -56,9 +57,18 @@ const rooms = [
 const TOTAL_QUESTIONS = 54;
 
 let activeRoom = null;
-const preview = new URLSearchParams(location.search).get("preview") === "1";
-const TEACHER_PIN = config.pin;
-let approvalRequired = config.approval && !!config.pin;
+const preview = !classroomMode && params.get("preview") === "1";
+const hasPin = !!(config.pinHash || config.legacyPin);
+async function hashPin(id,pin){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id+':'+pin));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function verifyPin(pin){
+ if(!/^\d{4}$/.test(pin||''))return false;
+ if(config.pinHash)return (await hashPin(config.id,pin))===config.pinHash;
+ return !!config.legacyPin && pin===config.legacyPin;
+}
+let approvalRequired = config.approval && hasPin;
 let state = loadProgress();
 
 const $ = id => document.getElementById(id);
@@ -179,7 +189,7 @@ function showScreen(screenId) {
     });
 
     const introVisible = screenId === "team-setup";
-    $("public-access").hidden=!introVisible;
+    $("public-access").hidden=!introVisible || classroomMode;
     if(!introVisible) $("teacher-setup").hidden=true;
 
     document.querySelector(".hero").hidden =
@@ -596,17 +606,17 @@ function showApproval(id){
  const input=document.createElement("input");input.type="password";input.inputMode="numeric";input.autocomplete="off";input.setAttribute("aria-label","Teacher authorization code");
  const b=document.createElement("button");b.className="primary-button";b.textContent="AUTHORIZE & RELEASE KEY";
  const f=document.createElement("p");f.setAttribute("role","status");
- b.onclick=()=>{if(input.value!==TEACHER_PIN){f.textContent="Authorization denied.";input.value="";return;} (state.authorized||={})[id]=true;completeRoom(id,state.pending[id]);};
+ b.onclick=async()=>{if(!(await verifyPin(input.value))){f.textContent="Authorization denied.";input.value="";return;} (state.authorized||={})[id]=true;completeRoom(id,state.pending[id]);};
  input.onkeydown=e=>{if(e.key==="Enter")b.click();};root.append(title,p,input,b,f);
 }
 function updateTeacherPanel(){
  const panel=$("teacher-progress");panel.replaceChildren();
  const p=document.createElement("p");p.textContent=performanceLines().join(" | ");panel.append(p);
  if(preview){const t=document.createElement("p");t.textContent="TEACHER PREVIEW — no student data saved";panel.append(t);return;}
- if(state.pausedAt){const t=document.createElement("h3");t.textContent="DAY 1 COMPLETE — MISSION PAUSED";panel.append(t);const b=document.createElement("button");b.className="primary-button";b.textContent=TEACHER_PIN?"AUTHORIZE DAY 2":"RESUME DAY 2";b.onclick=()=>{if(TEACHER_PIN && prompt("Teacher PIN")!==TEACHER_PIN)return;state.pausedMs=(state.pausedMs||0)+Date.now()-state.pausedAt;state.pausedAt=null;state.day2=true;showDashboard();};panel.append(b);}
+ if(state.pausedAt){const t=document.createElement("h3");t.textContent="DAY 1 COMPLETE — MISSION PAUSED";panel.append(t);const b=document.createElement("button");b.className="primary-button";b.textContent=hasPin?"AUTHORIZE DAY 2":"RESUME DAY 2";b.onclick=async()=>{if(hasPin && !(await verifyPin(prompt("Teacher PIN"))))return;state.pausedMs=(state.pausedMs||0)+Date.now()-state.pausedAt;state.pausedAt=null;state.day2=true;showDashboard();};panel.append(b);}
 }
 function teacherSettings(){
- if(TEACHER_PIN && prompt("Teacher PIN")!==TEACHER_PIN)return;
+ if(classroomMode)return;
  const action=prompt("Teacher controls: enter 1 for preview, 2 to toggle approval, 3 to reset mission.");
  if(action==="1")window.open(location.pathname+"?preview=1","_blank","noopener");
  if(action==="2"){approvalRequired=!(state?state.approvalRequired!==false:approvalRequired);if(state){state.approvalRequired=approvalRequired;saveProgress();}alert("Teacher approval "+(approvalRequired?"required":"disabled"));}
@@ -615,10 +625,13 @@ function teacherSettings(){
 
 function setupPublic(){
  const form=$('classroom-form');
- $('teacher-access').onclick=()=>{$('teacher-setup').hidden=false;$('teacher-setup').scrollIntoView();};
+ $('teacher-controls').hidden=classroomMode;
+ $('public-access').hidden=classroomMode;
+ if(classroomMode){$('teacher-setup').hidden=true;}
+ $('teacher-access').onclick=()=>{if(classroomMode)return;$('teacher-setup').hidden=false;$('teacher-setup').scrollIntoView();};
  $('student-access').onclick=()=>{$('teacher-setup').hidden=true;$('team-setup').scrollIntoView();};
  $('preview-access').href=location.pathname+'?preview=1';
  $('classroom-summary').textContent=(config.teacher?config.teacher+' • ':'')+(config.school?config.school+' • ':'')+(config.days===0?'Self-paced':config.days+' day(s), '+config.minutes+' minutes per day')+' • Approval '+(approvalRequired?'required':'not required');
- form.onsubmit=e=>{e.preventDefault();const f=new FormData(form);const pin=String(f.get('pin')||'');if((f.has('approval')||Number(f.get('days'))===2)&&!/^\d{4}$/.test(pin)){ $('link-status').textContent='Enter a four-digit classroom PIN for approval or the two-day checkpoint.';return;}const c={id:crypto.randomUUID(),teacher:f.get('teacher'),school:f.get('school'),days:Number(f.get('days')),minutes:Number(f.get('minutes')),approval:f.has('approval'),hints:f.has('hints'),penalty:Number(f.get('penalty')),cooldown:Number(f.get('cooldown')),pin};const u=new URL(location.pathname,location.origin);u.searchParams.set('classroom',JSON.stringify(c));$('classroom-link').value=u.href;$('link-status').textContent='Classroom link ready. Copy it into your learning management system.';};
+ form.onsubmit=async e=>{e.preventDefault();if(classroomMode)return;const f=new FormData(form);const pin=String(f.get('pin')||'');if((f.has('approval')||Number(f.get('days'))===2)&&!/^\d{4}$/.test(pin)){ $('link-status').textContent='Enter a four-digit classroom PIN for approval or the two-day checkpoint.';return;}const c={id:crypto.randomUUID(),teacher:f.get('teacher'),school:f.get('school'),days:Number(f.get('days')),minutes:Number(f.get('minutes')),approval:f.has('approval'),hints:f.has('hints'),penalty:Number(f.get('penalty')),cooldown:Number(f.get('cooldown'))};if(pin){try{c.pinHash=await hashPin(c.id,pin);}catch(e){$('link-status').textContent='PIN verification requires HTTPS. Open the hosted website.';return;}}const u=new URL(location.pathname,location.origin);u.searchParams.set('classroom',JSON.stringify(c));$('classroom-link').value=u.href;$('link-status').textContent='Classroom link ready. Copy it into your learning management system.';};
  $('copy-link').onclick=async()=>{const v=$('classroom-link');if(!v.value)return;try{await navigator.clipboard.writeText(v.value);$('link-status').textContent='Link copied.';}catch(e){v.select();$('link-status').textContent='Press Ctrl+C to copy the selected link.';}};
 }
