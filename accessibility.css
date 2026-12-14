@@ -30,3 +30,15 @@
   }
 }
 @media print { .skip-link { display:none !important; } }
+
+/* V2.5.2: keep access links as intact touch targets on phones. */
+@media screen and (max-width:600px) {
+  #public-access > :is(button,a.secondary-button) {
+    display:flex; align-items:center; justify-content:center;
+    box-sizing:border-box; width:100%; min-height:48px;
+    margin:10px 0 0; padding:12px 10px;
+    text-align:center; white-space:normal; overflow-wrap:normal;
+    line-height:1.4; text-decoration:none;
+  }
+  #public-access > [hidden] { display:none !important; }
+}
