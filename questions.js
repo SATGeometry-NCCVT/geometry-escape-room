@@ -7,18 +7,41 @@ function numericAnswer(s) {
   return parts.length===2 ? parts[0]/parts[1] : parts[0];
 }
 window.renderQuestions = function(roomId) {
-  const root=document.getElementById('question-container');
-  root.replaceChildren();
-  QUESTION_BANK[roomId].forEach((q,i)=>{
-    const card=document.createElement('article'); card.className='question-card';
-    const title=document.createElement('h3'); title.className='question-number'; title.textContent='QUESTION '+(i+1); card.append(title);
-    const img=document.createElement('img'); img.className='question-image'; img.src=q.image; img.alt='Original SAT practice question '+(i+1)+' including any diagram and answer choices'; img.style.width='min(100%, 720px)'; card.append(img);
-    const form=document.createElement('form'); const feedback=document.createElement('p'); feedback.className='feedback'; feedback.setAttribute('role','status');
-    const solved=()=>state.answers[roomId+'-'+(i+1)]===true;
-    function update(){if(solved()){feedback.textContent='✓ Correct — checkpoint cleared'; feedback.className='feedback correct'; card.classList.add('correct'); form.querySelectorAll('button,input').forEach(e=>e.disabled=true);}}
-    function submit(value){if(solved())return; const mc=/^[A-D]$/.test(q.answer); const n=numericAnswer(value), expected=numericAnswer(q.answer); const ok=mc?value===q.answer:Number.isFinite(n)&&Math.abs(n-expected)<=(q.answer.includes('/')?0.00005:0.0000001); recordAnswer(roomId,i+1,ok); if(ok)update();else{feedback.textContent='Not quite. Discuss your reasoning and try again.';feedback.className='feedback incorrect';}}
-    if(/^[A-D]$/.test(q.answer)){form.className='answer-options';form.style.gridTemplateColumns='repeat(4,1fr)'; for(const letter of 'ABCD'){const b=document.createElement('button');b.type='button';b.className='answer-option';b.textContent=letter;b.addEventListener('click',()=>submit(letter));form.append(b);}}
-    else{const input=document.createElement('input');input.placeholder='Enter a number or fraction';input.setAttribute('aria-label','Answer to question '+(i+1));input.required=true;const b=document.createElement('button');b.className='primary-button';b.textContent='CHECK ANSWER';form.append(input,b);form.addEventListener('submit',e=>{e.preventDefault();submit(input.value);});}
-    card.append(form,feedback);root.append(card);update();
+  const root=document.getElementById('question-container'); root.replaceChildren();
+  const bank=QUESTION_BANK[roomId];
+  const data=state.batchV2 ||= {drafts:{},first:{},wrong:0,until:{},last:{}};
+  const key=i=>roomId+'-'+(i+1), solved=i=>state.answers[key(i)]===true;
+  const intro=document.createElement('p'); intro.textContent='Solve on paper first. Select or enter every answer, then check the chamber together. Incorrect answers add 60 seconds each and trigger a 30-second retry cooldown.';root.append(intro);
+  const stats=document.createElement('p');stats.setAttribute('role','status');root.append(stats);
+  const cards=[];
+  bank.forEach((q,i)=>{
+    const k=key(i), card=document.createElement('article');card.className='question-card';
+    const title=document.createElement('h3');title.textContent='QUESTION '+(i+1);card.append(title);
+    const img=document.createElement('img');img.className='question-image';img.src=q.image;img.alt='Original SAT practice question '+(i+1);img.style.width='min(100%, 720px)';card.append(img);
+    const controls=document.createElement('div');const feedback=document.createElement('p');feedback.className='feedback';feedback.setAttribute('role','status');
+    const choose=v=>{if(solved(i))return;data.drafts[k]=v;saveProgress();refresh();};
+    if(/^[A-D]$/.test(q.answer)){
+      controls.className='answer-options';controls.style.gridTemplateColumns='repeat(4,1fr)';
+      for(const letter of 'ABCD'){const b=document.createElement('button');b.type='button';b.className='answer-option';b.textContent=letter;b.dataset.choice=letter;b.onclick=()=>choose(letter);controls.append(b);}
+    }else{const input=document.createElement('input');input.placeholder='Enter a number or fraction';input.setAttribute('aria-label','Answer to question '+(i+1));input.value=data.drafts[k]||'';input.oninput=()=>choose(input.value);controls.append(input);}
+    card.append(controls,feedback);root.append(card);cards.push({card,controls,feedback});
   });
+  const submit=document.createElement('button');submit.type='button';submit.className='primary-button';root.append(submit);
+  const status=document.createElement('p');status.setAttribute('role','status');root.append(status);
+  function refresh(){
+    const remaining=bank.map((_,i)=>i).filter(i=>!solved(i));const seconds=Math.max(0,Math.ceil(((data.until[roomId]||0)-Date.now())/1000));
+    cards.forEach(({card,controls,feedback},i)=>{const k=key(i),ok=solved(i);card.classList.toggle('correct',ok);controls.querySelectorAll('button,input').forEach(el=>{el.disabled=ok;if(el.dataset.choice){const selected=data.drafts[k]===el.dataset.choice;el.setAttribute('aria-pressed',String(selected));el.style.outline=selected?'3px solid #d4af37':'';}});feedback.className='feedback '+(ok?'correct':data.last[k]==='wrong'?'incorrect':'');feedback.textContent=ok?'✓ Correct — locked':data.last[k]==='wrong'?'Incorrect on last submission — reconsider your work.':'';});
+    const first=Object.values(data.first);stats.textContent='First-attempt accuracy: '+(first.length?Math.round(100*first.filter(Boolean).length/first.length)+'% ('+first.length+' checked)':'Not yet checked')+' | Time penalty: +'+data.wrong+' min';
+    submit.disabled=!remaining.length||seconds>0;submit.textContent=!remaining.length?'CHAMBER QUESTIONS COMPLETE':seconds?'RETRY IN '+seconds+'s':'CHECK CHAMBER ANSWERS';
+    if(seconds)status.textContent='Use this time to review your work.';else if(status.textContent==='Use this time to review your work.')status.textContent='Ready to submit corrections.';
+  }
+  submit.onclick=()=>{
+    if(activeRoom!==roomId||Date.now()<(data.until[roomId]||0))return;
+    const remaining=bank.map((_,i)=>i).filter(i=>!solved(i));if(!remaining.length)return;
+    if(remaining.some(i=>!String(data.drafts[key(i)]||'').trim())){status.textContent='Enter an answer for every remaining question first.';return;}
+    let wrong=0;
+    remaining.forEach(i=>{const q=bank[i],k=key(i),v=data.drafts[k];const n=numericAnswer(v),expected=numericAnswer(q.answer);const ok=/^[A-D]$/.test(q.answer)?v===q.answer:Number.isFinite(n)&&Math.abs(n-expected)<=(q.answer.includes('/')?0.00005:0.0000001);if(!(k in data.first))data.first[k]=ok;data.last[k]=ok?'correct':'wrong';if(!ok){wrong++;data.wrong++;}recordAnswer(roomId,i+1,ok);});
+    if(wrong)data.until[roomId]=Date.now()+30000;saveProgress();status.textContent=wrong?wrong+' incorrect — review and retry.':'All answers correct. Escape challenge unlocked!';refresh();
+  };
+  refresh();const timer=setInterval(()=>{if(!submit.isConnected||activeRoom!==roomId){clearInterval(timer);return;}refresh();},500);
 };
