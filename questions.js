@@ -11,7 +11,7 @@ window.renderQuestions = function(roomId) {
   const bank=QUESTION_BANK[roomId];
   const data=state.batchV2 ||= {drafts:{},first:{},wrong:0,until:{},last:{}};
   const key=i=>roomId+'-'+(i+1), solved=i=>state.answers[key(i)]===true;
-  const intro=document.createElement('p'); intro.textContent='Solve on paper first. Select or enter every answer, then check the chamber together. Incorrect answers add 60 seconds each and trigger a 30-second retry cooldown.';root.append(intro);
+  const intro=document.createElement('p'); intro.textContent='Solve on paper first. Select or enter every answer, then check the chamber together. Incorrect answers add '+config.penalty+' seconds each and trigger a '+config.cooldown+'-second retry cooldown.';root.append(intro);
   const stats=document.createElement('p');stats.setAttribute('role','status');root.append(stats);
   const cards=[];
   bank.forEach((q,i)=>{
@@ -31,7 +31,7 @@ window.renderQuestions = function(roomId) {
   function refresh(){
     const remaining=bank.map((_,i)=>i).filter(i=>!solved(i));const seconds=Math.max(0,Math.ceil(((data.until[roomId]||0)-Date.now())/1000));
     cards.forEach(({card,controls,feedback},i)=>{const k=key(i),ok=solved(i);card.classList.toggle('correct',ok);controls.querySelectorAll('button,input').forEach(el=>{el.disabled=ok;if(el.dataset.choice){const selected=data.drafts[k]===el.dataset.choice;el.setAttribute('aria-pressed',String(selected));el.style.outline=selected?'3px solid #d4af37':'';}});feedback.className='feedback '+(ok?'correct':data.last[k]==='wrong'?'incorrect':'');feedback.textContent=ok?'✓ Correct — locked':data.last[k]==='wrong'?'Incorrect on last submission — reconsider your work.':'';});
-    const first=Object.values(data.first);stats.textContent='First-attempt accuracy: '+(first.length?Math.round(100*first.filter(Boolean).length/first.length)+'% ('+first.length+' checked)':'Not yet checked')+' | Time penalty: +'+data.wrong+' min';
+    const first=Object.values(data.first);stats.textContent='First-attempt accuracy: '+(first.length?Math.round(100*first.filter(Boolean).length/first.length)+'% ('+first.length+' checked)':'Not yet checked')+' | Time penalty: +'+(data.wrong*config.penalty)+' sec';
     submit.disabled=!remaining.length||seconds>0;submit.textContent=!remaining.length?'CHAMBER QUESTIONS COMPLETE':seconds?'RETRY IN '+seconds+'s':'CHECK CHAMBER ANSWERS';
     if(seconds)status.textContent='Use this time to review your work.';else if(status.textContent==='Use this time to review your work.')status.textContent='Ready to submit corrections.';
   }
@@ -41,7 +41,7 @@ window.renderQuestions = function(roomId) {
     if(remaining.some(i=>!String(data.drafts[key(i)]||'').trim())){status.textContent='Enter an answer for every remaining question first.';return;}
     let wrong=0;
     remaining.forEach(i=>{const q=bank[i],k=key(i),v=data.drafts[k];const n=numericAnswer(v),expected=numericAnswer(q.answer);const ok=/^[A-D]$/.test(q.answer)?v===q.answer:Number.isFinite(n)&&Math.abs(n-expected)<=(q.answer.includes('/')?0.00005:0.0000001);if(!(k in data.first))data.first[k]=ok;data.last[k]=ok?'correct':'wrong';if(!ok){wrong++;data.wrong++;}recordAnswer(roomId,i+1,ok);});
-    if(wrong)data.until[roomId]=Date.now()+30000;saveProgress();status.textContent=wrong?wrong+' incorrect — review and retry.':'All answers correct. Escape challenge unlocked!';refresh();
+    if(wrong)data.until[roomId]=Date.now()+config.cooldown*1000;saveProgress();status.textContent=wrong?wrong+' incorrect — review and retry.':'All answers correct. Escape challenge unlocked!';refresh();
   };
   refresh();const timer=setInterval(()=>{if(!submit.isConnected||activeRoom!==roomId){clearInterval(timer);return;}refresh();},500);
 };

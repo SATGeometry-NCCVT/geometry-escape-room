@@ -6,7 +6,13 @@
    ESCAPE THE VAULT - GAME ENGINE
 ======================================== */
 
-const STORAGE_KEY = "starkGeometryEscapeV1";
+const params = new URLSearchParams(location.search);
+function readConfig(){
+ let c={}; try{c=JSON.parse(params.get('classroom')||'{}')||{};}catch(e){}
+ return {id:typeof c.id==='string'&&/^[a-z0-9-]{1,60}$/.test(c.id)?c.id:'default', teacher:String(c.teacher||'').slice(0,80),school:String(c.school||'').slice(0,80), days:[1,2,0].includes(c.days)?c.days:2, minutes:[45,60,75,90,120,180].includes(c.minutes)?c.minutes:90, approval:c.approval===true, hints:c.hints!==false, penalty:[0,30,60,120].includes(c.penalty)?c.penalty:60,cooldown:[0,15,30,60].includes(c.cooldown)?c.cooldown:30,pin:/^\d{4}$/.test(c.pin)?c.pin:''};
+}
+const config=readConfig();
+const STORAGE_KEY='starkGeometryPublic22:'+config.id;
 
 const rooms = [
     {
@@ -50,6 +56,9 @@ const rooms = [
 const TOTAL_QUESTIONS = 54;
 
 let activeRoom = null;
+const preview = new URLSearchParams(location.search).get("preview") === "1";
+const TEACHER_PIN = config.pin;
+let approvalRequired = config.approval && !!config.pin;
 let state = loadProgress();
 
 const $ = id => document.getElementById(id);
@@ -61,6 +70,7 @@ const $ = id => document.getElementById(id);
 function newGame(teamName) {
     return {
         teamName: teamName,
+        approvalRequired: approvalRequired, pending: {}, pausedAt: null, pausedMs: 0, day2: config.days!==2,
         answers: {},
         completedRooms: [],
         keys: {},
@@ -89,6 +99,8 @@ function loadProgress() {
             return null;
         }
 
+        if(data.completedRooms.includes(4)) data.day2=true;
+        if(data.completedRooms.includes(3)&&!data.day2&&!data.pausedAt) data.pausedAt=Date.now();
         return data;
     } catch (error) {
         return null;
@@ -96,7 +108,7 @@ function loadProgress() {
 }
 
 function saveProgress() {
-    if (!state) return;
+    if (!state || preview) return;
 
     try {
         localStorage.setItem(
@@ -167,6 +179,8 @@ function showScreen(screenId) {
     });
 
     const introVisible = screenId === "team-setup";
+    $("public-access").hidden=!introVisible;
+    if(!introVisible) $("teacher-setup").hidden=true;
 
     document.querySelector(".hero").hidden =
         !introVisible;
@@ -181,6 +195,7 @@ function showDashboard() {
     activeRoom = null;
     showScreen("dashboard");
     updateDashboard();
+    updateTeacherPanel();
     saveProgress();
 }
 
@@ -206,8 +221,7 @@ function roomQuestionCount(roomId) {
 }
 
 function isRoomUnlocked(roomId) {
-    return roomId === 1 ||
-        state.completedRooms.includes(roomId - 1);
+    return preview || ((roomId < 4 || state.day2 === true || (state.completedRooms.includes(4))) && (roomId === 1 || state.completedRooms.includes(roomId - 1)));
 }
 
 function isRoomComplete(roomId) {
@@ -286,7 +300,7 @@ function updateDashboard() {
         }
     });
 
-    const vaultUnlocked = rooms.every(
+    const vaultUnlocked = preview || rooms.every(
         room => isRoomComplete(room.id)
     );
 
@@ -327,7 +341,9 @@ function enterRoom(roomId) {
 
     $("challenge-container").hidden = true;
 
-    if (typeof window.renderQuestions === "function") {
+    if (preview) {
+        $("question-container").textContent = "TEACHER PREVIEW — questions bypassed; no student progress saved.";
+    } else if (typeof window.renderQuestions === "function") {
         window.renderQuestions(roomId);
     } else {
         $("question-container").innerHTML = `
@@ -385,7 +401,7 @@ function checkRoomProgress(roomId) {
 
     if (!room) return;
 
-    const correct = roomQuestionCount(roomId);
+    const correct = preview ? room.total : roomQuestionCount(roomId);
 
     $("room-progress").textContent =
         room.topic + " | " +
@@ -396,7 +412,8 @@ function checkRoomProgress(roomId) {
         $("challenge-container").hidden = false;
 
         if (typeof window.renderChallenge === "function") {
-            window.renderChallenge(roomId);
+            if (!preview && state.pending?.[roomId] && !isRoomComplete(roomId)) showApproval(roomId);
+            else window.renderChallenge(roomId);
         }
     }
 }
@@ -412,15 +429,21 @@ function completeRoom(roomId, secretKey) {
 
     if (!room) return false;
 
-    if (roomQuestionCount(roomId) !== room.total) {
+    if (!preview && roomQuestionCount(roomId) !== room.total) {
         return false;
     }
 
+    if (preview) { showDashboard(); return true; }
+    if (!preview && state.approvalRequired !== false && !state.authorized?.[roomId]) {
+        (state.pending ||= {})[roomId] = String(secretKey); saveProgress(); showApproval(roomId); return false;
+    }
     if (!isRoomComplete(roomId)) {
         state.completedRooms.push(roomId);
         state.keys[roomId] = String(secretKey);
     }
 
+    if(state.pending) delete state.pending[roomId];
+    if (!preview && roomId === 3 && !state.day2 && !state.pausedAt) state.pausedAt = Date.now();
     saveProgress();
     showDashboard();
 
@@ -447,10 +470,11 @@ function useHint(roomId) {
 function enterVault() {
     if (!state) return;
 
-    if (!rooms.every(r => isRoomComplete(r.id))) {
+    if (!preview && !rooms.every(r => isRoomComplete(r.id))) {
         return;
     }
 
+    if(preview) state.keys = {1:"27",2:"41",3:"63",4:"18",5:"52",6:"36"};
     showScreen("final-screen");
 
     if (typeof window.renderFinalChallenge === "function") {
@@ -464,7 +488,7 @@ function enterVault() {
 function completeMission() {
     if (!state) return;
 
-    if (!rooms.every(r => isRoomComplete(r.id))) {
+    if (!preview && !rooms.every(r => isRoomComplete(r.id))) {
         return;
     }
 
@@ -487,6 +511,9 @@ function showVictory() {
 
     const lines = [
         "Team: " + state.teamName,
+        ...(preview?["PREVIEW — NOT A STUDENT CERTIFICATE"]:[]),
+        ...(config.teacher?["Teacher: "+config.teacher]:[]),
+        ...(config.school?["School: "+config.school]:[]),
         "SAT Questions Solved: " +
             correctQuestionCount() + "/54",
         "Chambers Escaped: " +
@@ -496,6 +523,7 @@ function showVictory() {
         "Hints Used: " + state.hints.length,
         "Incorrect Attempts: " +
             state.incorrectAttempts,
+        ...performanceLines(),
         "MISSION STATUS: SUCCESS"
     ];
 
@@ -550,5 +578,47 @@ document.addEventListener("DOMContentLoaded", () => {
             "RESUME MISSION: " + state.teamName;
     }
 
-    showScreen("team-setup");
+    setupPublic();
+    if (preview) { state = newGame("TEACHER PREVIEW"); showDashboard(); }
+    else { showScreen("team-setup"); }
 });
+
+function performanceLines(){
+ const b=state.batchV2||{}, first=Object.values(b.first||{}), wrong=b.wrong||0;
+ const seconds=Math.max(0,Math.floor(((state.finishedAt||state.pausedAt||Date.now())-state.startedAt-(state.pausedMs||0))/1000));
+ const fmt=n=>Math.floor(n/60)+"m "+String(n%60).padStart(2,"0")+"s";
+ return ["First-attempt accuracy: "+(first.length?Math.round(100*first.filter(Boolean).length/first.length)+"% ("+first.length+" checked)":"Not recorded"),"Time penalty: +"+fmt(wrong*config.penalty),"Active time: "+fmt(seconds),"Adjusted time: "+fmt(seconds+wrong*config.penalty)];
+}
+function showApproval(id){
+ const root=$("challenge-content"); root.replaceChildren();
+ const title=document.createElement("h3");title.textContent="TEACHER AUTHORIZATION REQUIRED";
+ const p=document.createElement("p");p.textContent="Challenge solved. Show your written work to your teacher to release the key.";
+ const input=document.createElement("input");input.type="password";input.inputMode="numeric";input.autocomplete="off";input.setAttribute("aria-label","Teacher authorization code");
+ const b=document.createElement("button");b.className="primary-button";b.textContent="AUTHORIZE & RELEASE KEY";
+ const f=document.createElement("p");f.setAttribute("role","status");
+ b.onclick=()=>{if(input.value!==TEACHER_PIN){f.textContent="Authorization denied.";input.value="";return;} (state.authorized||={})[id]=true;completeRoom(id,state.pending[id]);};
+ input.onkeydown=e=>{if(e.key==="Enter")b.click();};root.append(title,p,input,b,f);
+}
+function updateTeacherPanel(){
+ const panel=$("teacher-progress");panel.replaceChildren();
+ const p=document.createElement("p");p.textContent=performanceLines().join(" | ");panel.append(p);
+ if(preview){const t=document.createElement("p");t.textContent="TEACHER PREVIEW — no student data saved";panel.append(t);return;}
+ if(state.pausedAt){const t=document.createElement("h3");t.textContent="DAY 1 COMPLETE — MISSION PAUSED";panel.append(t);const b=document.createElement("button");b.className="primary-button";b.textContent=TEACHER_PIN?"AUTHORIZE DAY 2":"RESUME DAY 2";b.onclick=()=>{if(TEACHER_PIN && prompt("Teacher PIN")!==TEACHER_PIN)return;state.pausedMs=(state.pausedMs||0)+Date.now()-state.pausedAt;state.pausedAt=null;state.day2=true;showDashboard();};panel.append(b);}
+}
+function teacherSettings(){
+ if(TEACHER_PIN && prompt("Teacher PIN")!==TEACHER_PIN)return;
+ const action=prompt("Teacher controls: enter 1 for preview, 2 to toggle approval, 3 to reset mission.");
+ if(action==="1")window.open(location.pathname+"?preview=1","_blank","noopener");
+ if(action==="2"){approvalRequired=!(state?state.approvalRequired!==false:approvalRequired);if(state){state.approvalRequired=approvalRequired;saveProgress();}alert("Teacher approval "+(approvalRequired?"required":"disabled"));}
+ if(action==="3"&&confirm("Erase this device's saved mission?")){localStorage.removeItem(STORAGE_KEY);location.reload();}
+}
+
+function setupPublic(){
+ const form=$('classroom-form');
+ $('teacher-access').onclick=()=>{$('teacher-setup').hidden=false;$('teacher-setup').scrollIntoView();};
+ $('student-access').onclick=()=>{$('teacher-setup').hidden=true;$('team-setup').scrollIntoView();};
+ $('preview-access').href=location.pathname+'?preview=1';
+ $('classroom-summary').textContent=(config.teacher?config.teacher+' • ':'')+(config.school?config.school+' • ':'')+(config.days===0?'Self-paced':config.days+' day(s), '+config.minutes+' minutes per day')+' • Approval '+(approvalRequired?'required':'not required');
+ form.onsubmit=e=>{e.preventDefault();const f=new FormData(form);const pin=String(f.get('pin')||'');if((f.has('approval')||Number(f.get('days'))===2)&&!/^\d{4}$/.test(pin)){ $('link-status').textContent='Enter a four-digit classroom PIN for approval or the two-day checkpoint.';return;}const c={id:crypto.randomUUID(),teacher:f.get('teacher'),school:f.get('school'),days:Number(f.get('days')),minutes:Number(f.get('minutes')),approval:f.has('approval'),hints:f.has('hints'),penalty:Number(f.get('penalty')),cooldown:Number(f.get('cooldown')),pin};const u=new URL(location.pathname,location.origin);u.searchParams.set('classroom',JSON.stringify(c));$('classroom-link').value=u.href;$('link-status').textContent='Classroom link ready. Copy it into your learning management system.';};
+ $('copy-link').onclick=async()=>{const v=$('classroom-link');if(!v.value)return;try{await navigator.clipboard.writeText(v.value);$('link-status').textContent='Link copied.';}catch(e){v.select();$('link-status').textContent='Press Ctrl+C to copy the selected link.';}};
+}

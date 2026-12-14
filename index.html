@@ -7,10 +7,10 @@
     <meta name="theme-color" content="#0b1220">
     <title>Escape the Vault | SAT Geometry</title>
    
-<link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+<link rel="stylesheet" href="style.css?v=22">
+<script src="script.js?v=22" defer></script>
 <script src="questions.js" defer></script>
-<script src="challenges.js" defer></script>
+<script src="challenges.js?v=22" defer></script>
 </head>
 
 
@@ -76,7 +76,7 @@
             <li>Work together to solve every SAT question.</li>
             <li>Enter your answers to receive immediate feedback.</li>
             <li>Correctly answer every question to reveal the hidden challenge.</li>
-            <li>Solve the challenge to collect a secret key.</li>
+            <li>Solve the challenge and show your written work if teacher approval is required.</li>
             <li>Use the key to unlock the next chamber.</li>
             <li>Collect all six keys to unlock the Master Vault.</li>
         </ol>
@@ -87,11 +87,18 @@
         </p>
     </section>
 
-    <!-- TEAM REGISTRATION -->
+    <section id="public-access" class="panel"><h2>Choose your access</h2><p>Free classroom review activity. No accounts required.</p><button id="student-access" class="primary-button">STUDENT MISSION</button> <button id="teacher-access" class="secondary-button">TEACHER SETUP</button> <a id="preview-access" target="_blank" rel="noopener" class="secondary-button">PREVIEW PUZZLES</a></section>
+<section id="teacher-setup" class="panel" hidden><h2>Configure your classroom</h2><p>Settings are included in the classroom link. PINs are visible in the link and are not secure passwords. Use a disposable classroom code.</p><form id="classroom-form">
+<label>Teacher name (optional)<input name="teacher" maxlength="80"></label><label>School (optional)<input name="school" maxlength="80"></label>
+<label>Format<select name="days"><option value="2">Two days</option><option value="1">One day</option><option value="0">Self-paced</option></select></label>
+<label>Suggested minutes per day<select name="minutes"><option >45</option><option >60</option><option >75</option><option selected>90</option><option >120</option><option >180</option></select></label>
+<label><input type="checkbox" name="approval" checked style="width:auto"> Require teacher approval</label><label><input type="checkbox" name="hints" checked style="width:auto"> Allow hints</label><label>Classroom PIN (four digits)<input name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
+<label>Penalty per wrong answer (seconds)<select name="penalty"><option>0</option><option>30</option><option selected>60</option><option>120</option></select></label><label>Retry cooldown (seconds)<select name="cooldown"><option>0</option><option>15</option><option selected>30</option><option>60</option></select></label><button class="primary-button">GENERATE CLASSROOM LINK</button></form><label>Classroom link<input id="classroom-link" readonly></label><button id="copy-link" class="secondary-button">COPY LINK</button><p id="link-status" role="status"></p></section>
+<!-- TEAM REGISTRATION -->
 
     <section class="panel team-panel" id="team-setup">
 
-        <h2>👥 Register Your Team</h2>
+        <h2>👥 Register Your Team</h2><p id="classroom-summary"></p>
 
         <label for="team-name">Team Codename</label>
 
@@ -122,6 +129,7 @@
 
     <section id="dashboard" hidden>
 
+        <div id="teacher-progress" class="panel"></div>
         <div class="dashboard-heading">
             <h2>Mission Control</h2>
             <p id="team-display"></p>
@@ -400,6 +408,7 @@
 </main>
 
 <footer>
+    <button class="secondary-button" onclick="teacherSettings()">Teacher controls</button>
     <p>STARK MATH LAB | SAT GEOMETRY DIVISION</p>
     <p>Think. Collaborate. Solve. Escape.</p>
 </footer>
