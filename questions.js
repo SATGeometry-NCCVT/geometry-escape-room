@@ -45,3 +45,19 @@ window.renderQuestions = function(roomId) {
   };
   refresh();const timer=setInterval(()=>{if(!submit.isConnected||activeRoom!==roomId){clearInterval(timer);return;}refresh();},500);
 };
+
+window.renderTeacherQuestions = function(roomId) {
+ const root=document.getElementById('question-container'); root.replaceChildren();
+ const make=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e;};
+ const banner=make('h2','TEACHER PREVIEW — no student progress saved');root.append(banner);
+ const jump=make('button','Skip to interactive challenge');jump.className='primary-button';jump.onclick=()=>document.getElementById('challenge-container').scrollIntoView({behavior:'smooth'});root.append(jump);
+ const all=make('button','Reveal all answers');all.className='secondary-button';root.append(all);
+ const hide=make('button','Hide all answers');hide.className='secondary-button';root.append(hide);
+ const answers=[];
+ QUESTION_BANK[roomId].forEach((q,i)=>{
+ const card=make('article','');card.className='question-card';card.append(make('h3','QUESTION '+(i+1)));
+ const img=document.createElement('img');img.className='question-image';img.src=q.image;img.alt='Original SAT practice question '+(i+1);img.style.width='min(100%, 720px)';card.append(img);
+ const b=make('button','Reveal answer');b.className='secondary-button';const a=make('p','Correct answer: '+q.answer);a.hidden=true;a.className='feedback correct';
+ const toggle=show=>{a.hidden=!show;b.textContent=show?'Hide answer':'Reveal answer';b.setAttribute('aria-expanded',String(show));};toggle(false);b.onclick=()=>toggle(a.hidden);answers.push(toggle);card.append(b,a);root.append(card);
+ });all.onclick=()=>answers.forEach(f=>f(true));hide.onclick=()=>answers.forEach(f=>f(false));
+};

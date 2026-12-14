@@ -352,7 +352,7 @@ function enterRoom(roomId) {
     $("challenge-container").hidden = true;
 
     if (preview) {
-        $("question-container").textContent = "TEACHER PREVIEW — questions bypassed; no student progress saved.";
+        window.renderTeacherQuestions(roomId);
     } else if (typeof window.renderQuestions === "function") {
         window.renderQuestions(roomId);
     } else {
@@ -414,7 +414,7 @@ function checkRoomProgress(roomId) {
     const correct = preview ? room.total : roomQuestionCount(roomId);
 
     $("room-progress").textContent =
-        room.topic + " | " +
+        preview ? room.topic + " | TEACHER PREVIEW" : room.topic + " | " +
         correct + "/" + room.total +
         " questions solved";
 
