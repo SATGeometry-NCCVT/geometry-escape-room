@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>Escape the Vault | SAT Geometry</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<header class="top-bar">
+    <div class="brand">
+        <span class="brand-icon">⬡</span>
+        <span>STARK MATH LAB</span>
+    </div>
+    <div class="system-status">
+        ● SECURITY SYSTEM ONLINE
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- MISSION INTRODUCTION -->
+
+    <section class="hero">
+        <div class="classification">
+            CLASSIFIED // GEOMETRY DIVISION
+        </div>
+
+        <div class="vault-icon">🔐</div>
+
+        <h1>ESCAPE THE VAULT</h1>
+        <h2>The SAT Geometry Challenge</h2>
+
+        <p>
+            Six chambers. Fifty-four questions.
+            Six secret keys. One way out.
+        </p>
+
+        <div class="mission-stats">
+            <div>
+                <strong>54</strong>
+                <span>SAT Questions</span>
+            </div>
+            <div>
+                <strong>6</strong>
+                <span>Escape Rooms</span>
+            </div>
+            <div>
+                <strong>180</strong>
+                <span>Minutes</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- MISSION BRIEFING -->
+
+    <section class="panel briefing">
+        <h2>📋 Mission Briefing</h2>
+
+        <p>
+            Your team has entered a high-security mathematical
+            vault. To escape, you must demonstrate your
+            knowledge of six Geometry units.
+        </p>
+
+        <ol>
+            <li>Work together to solve every SAT question.</li>
+            <li>Enter your answers to receive immediate feedback.</li>
+            <li>Correctly answer every question to reveal the hidden challenge.</li>
+            <li>Solve the challenge to collect a secret key.</li>
+            <li>Use the key to unlock the next chamber.</li>
+            <li>Collect all six keys to unlock the Master Vault.</li>
+        </ol>
+
+        <p class="warning">
+            ⚠ Every question must be answered correctly
+            before the escape challenge is unlocked.
+        </p>
+    </section>
+
+    <!-- TEAM REGISTRATION -->
+
+    <section class="panel team-panel" id="team-setup">
+
+        <h2>👥 Register Your Team</h2>
+
+        <label for="team-name">Team Codename</label>
+
+        <input
+            type="text"
+            id="team-name"
+            placeholder="Enter your team codename"
+            maxlength="40"
+            autocomplete="off"
+        >
+
+        <p>
+            Choose a creative team name.
+            Do not enter personal information.
+        </p>
+
+        <button id="start-mission" class="primary-button">
+            BEGIN MISSION
+        </button>
+
+        <button id="resume-mission" class="secondary-button" hidden>
+            RESUME MISSION
+        </button>
+
+    </section>
+
+    <!-- MISSION DASHBOARD -->
+
+    <section id="dashboard" hidden>
+
+        <div class="dashboard-heading">
+            <h2>Mission Control</h2>
+            <p id="team-display"></p>
+        </div>
+
+        <section class="panel progress-panel">
+
+            <h3>Mission Progress</h3>
+
+            <div class="progress-track">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+
+            <p id="progress-text">0 of 54 questions completed</p>
+
+            <div class="dashboard-stats">
+                <div>
+                    <strong id="question-count">0/54</strong>
+                    <span>Questions</span>
+                </div>
+                <div>
+                    <strong id="room-count">0/6</strong>
+                    <span>Rooms Escaped</span>
+                </div>
+                <div>
+                    <strong id="hint-count">0</strong>
+                    <span>Hints Used</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- KEY INVENTORY -->
+
+        <section class="panel inventory-panel">
+
+            <h3>🔑 Secret Key Inventory</h3>
+
+            <div class="key-inventory">
+                <div class="key-slot" id="key-1">🔒</div>
+                <div class="key-slot" id="key-2">🔒</div>
+                <div class="key-slot" id="key-3">🔒</div>
+                <div class="key-slot" id="key-4">🔒</div>
+                <div class="key-slot" id="key-5">🔒</div>
+                <div class="key-slot" id="key-6">🔒</div>
+            </div>
+
+            <p id="key-count">0 of 6 keys collected</p>
+
+        </section>
+
+        <!-- DAY ONE -->
+
+        <h2 class="day-heading">
+            DAY 01 // INFILTRATION
+        </h2>
+
+        <div class="room-grid">
+
+            <article class="room-card room-one" id="room-card-1">
+
+                <div class="room-number">CHAMBER 01</div>
+                <div class="room-icon">🧭</div>
+
+                <h3>The Labyrinth</h3>
+                <h4>Parallel &amp; Perpendicular Lines</h4>
+
+                <p>9 SAT Questions</p>
+                <p>Challenge: Mathematical Maze</p>
+
+                <div class="room-status" id="status-1">
+                    AVAILABLE
+                </div>
+
+                <button class="room-button" data-room="1">
+                    ENTER CHAMBER
+                </button>
+
+            </article>
+
+            <article class="room-card room-two locked" id="room-card-2">
+
+                <div class="room-number">CHAMBER 02</div>
+                <div class="room-icon">⭕</div>
+
+                <h3>The Riddle Chamber</h3>
+                <h4>Circles</h4>
+
+                <p>10 SAT Questions</p>
+                <p>Challenge: Mathematical Riddle</p>
+
+                <div class="room-status" id="status-2">
+                    LOCKED
+                </div>
+
+                <button class="room-button" data-room="2" disabled>
+                    🔒 LOCKED
+                </button>
+
+            </article>
+
+            <article class="room-card room-three locked" id="room-card-3">
+
+                <div class="room-number">CHAMBER 03</div>
+                <div class="room-icon">🔢</div>
+
+                <h3>The Cipher Room</h3>
+                <h4>Trigonometry</h4>
+
+                <p>12 SAT Questions</p>
+                <p>Challenge: Secret Numerical Cipher</p>
+
+                <div class="room-status" id="status-3">
+                    LOCKED
+                </div>
+
+                <button class="room-button" data-room="3" disabled>
+                    🔒 LOCKED
+                </button>
+
+            </article>
+
+        </div>
+
+        <!-- DAY TWO -->
+
+        <h2 class="day-heading">
+            DAY 02 // THE ESCAPE
+        </h2>
+
+        <div class="room-grid">
+
+            <article class="room-card room-four locked" id="room-card-4">
+
+                <div class="room-number">CHAMBER 04</div>
+                <div class="room-icon">📍</div>
+
+                <h3>The Hidden Coordinates</h3>
+                <h4>Transformations</h4>
+
+                <p>5 SAT Questions</p>
+                <p>Challenge: Coordinate Treasure Hunt</p>
+
+                <div class="room-status" id="status-4">
+                    LOCKED
+                </div>
+
+                <button class="room-button" data-room="4" disabled>
+                    🔒 LOCKED
+                </button>
+
+            </article>
+
+            <article class="room-card room-five locked" id="room-card-5">
+
+                <div class="room-number">CHAMBER 05</div>
+                <div class="room-icon">🧩</div>
+
+                <h3>The Logic Chamber</h3>
+                <h4>Congruence</h4>
+
+                <p>5 SAT Questions</p>
+                <p>Challenge: Mathematical Logic Puzzle</p>
+
+                <div class="room-status" id="status-5">
+                    LOCKED
+                </div>
+
+                <button class="room-button" data-room="5" disabled>
+                    🔒 LOCKED
+                </button>
+
+            </article>
+
+            <article class="room-card room-six locked" id="room-card-6">
+
+                <div class="room-number">CHAMBER 06</div>
+                <div class="room-icon">🔐</div>
+
+                <h3>The Combination Lock</h3>
+                <h4>Similarity</h4>
+
+                <p>13 SAT Questions</p>
+                <p>Challenge: Security Code</p>
+
+                <div class="room-status" id="status-6">
+                    LOCKED
+                </div>
+
+                <button class="room-button" data-room="6" disabled>
+                    🔒 LOCKED
+                </button>
+
+            </article>
+
+        </div>
+
+        <!-- MASTER VAULT -->
+
+        <section class="master-vault locked" id="master-vault">
+
+            <div class="master-icon">🏦</div>
+
+            <h2>THE MASTER VAULT</h2>
+
+            <p>
+                Maximum Security Clearance Required
+            </p>
+
+            <p>
+                Collect all six secret keys to unlock
+                the final mathematical challenge.
+            </p>
+
+            <button id="enter-vault" class="primary-button" disabled>
+                🔒 ACCESS DENIED
+            </button>
+
+        </section>
+
+        <p class="save-status" id="save-status">
+            Progress will be saved on this device.
+        </p>
+
+    </section>
+
+    <!-- INDIVIDUAL CHAMBER -->
+
+    <section id="room-screen" hidden>
+
+        <button id="back-dashboard" class="secondary-button">
+            ← RETURN TO MISSION CONTROL
+        </button>
+
+        <h2 id="active-room-title"></h2>
+
+        <div id="room-progress"></div>
+
+        <div id="question-container"></div>
+
+        <section id="challenge-container" hidden>
+            <h2>Escape Challenge Unlocked</h2>
+            <div id="challenge-content"></div>
+        </section>
+
+    </section>
+
+    <!-- FINAL CHALLENGE -->
+
+    <section id="final-screen" hidden>
+
+        <h2>THE MASTER VAULT</h2>
+
+        <div id="final-challenge"></div>
+
+    </section>
+
+    <!-- VICTORY SCREEN -->
+
+    <section id="victory-screen" hidden>
+
+        <div class="victory-icon">🏆</div>
+
+        <h1>MISSION ACCOMPLISHED</h1>
+
+        <h2>You Escaped the Vault!</h2>
+
+        <div id="final-results"></div>
+
+        <button id="print-certificate" class="primary-button">
+            PRINT CERTIFICATE
+        </button>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>STARK MATH LAB | SAT GEOMETRY DIVISION</p>
+    <p>Think. Collaborate. Solve. Escape.</p>
+</footer>
+
+</body>
+</html>
