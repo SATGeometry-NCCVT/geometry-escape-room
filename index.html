@@ -8,7 +8,7 @@
     <title>Escape the Vault | SAT Geometry</title>
    
 <link rel="stylesheet" href="style.css?v=221">
-<script src="script.js?v=2225" defer></script>
+<script src="script.js?v=231c" defer></script>
 <script src="questions.js?v=222" defer></script>
 <script src="challenges.js?v=2225" defer></script>
 <style>
@@ -16,9 +16,9 @@
 .reference-sheet-link:hover { background:#263b54; }
 .reference-sheet-link:focus-visible { outline:3px solid #e5c477; outline-offset:3px; }
 .top-bar { flex-wrap:wrap; gap:12px; }
-@media print { .reference-sheet-link { display:none !important; } }
+@media print { #bonus-panel, #bonus-open { display:none !important; } .reference-sheet-link { display:none !important; } }
 </style>
-<script src="bonus.js?v=231b" defer></script>
+<script src="bonus.js?v=231c" defer></script>
 </head>
 
 
@@ -101,7 +101,7 @@
 <label>Teacher name (optional)<input name="teacher" maxlength="80"></label><label>School (optional)<input name="school" maxlength="80"></label>
 <label>Format<select name="days"><option value="2">Two days</option><option value="1">One day</option><option value="0">Self-paced</option></select></label>
 <label>Suggested minutes per day<select name="minutes"><option >45</option><option >60</option><option >75</option><option selected>90</option><option >120</option><option >180</option></select></label>
-<label><input type="checkbox" name="approval" checked style="width:auto"> Require teacher approval</label><label><input type="checkbox" name="hints" checked style="width:auto"> Allow hints</label><label>Classroom PIN (four digits)<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
+<label><input type="checkbox" name="approval" checked style="width:auto"> Require teacher approval</label><label><input type="checkbox" name="hints" checked style="width:auto"> Allow hints</label><label><input type="checkbox" name="bonus" checked style="width:auto"> Enable Hidden Bonus Chamber</label><label>Classroom PIN (four digits)<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
 <label>Penalty per wrong answer (seconds)<select name="penalty"><option>0</option><option>30</option><option selected>60</option><option>120</option></select></label><label>Retry cooldown (seconds)<select name="cooldown"><option>0</option><option>15</option><option selected>30</option><option>60</option></select></label><button class="primary-button">GENERATE CLASSROOM LINK</button></form><label>Classroom link<input id="classroom-link" readonly></label><button id="copy-link" class="secondary-button">COPY LINK</button><p id="link-status" role="status"></p></section>
 <!-- TEAM REGISTRATION -->
 
@@ -406,7 +406,7 @@
 
         <h2>You Escaped the Vault!</h2>
 
-        <div id="final-results"></div>
+        <div id="final-results"></div><section id="bonus-report" hidden></section>
 
         <button id="print-certificate" class="primary-button">
             PRINT CERTIFICATE
