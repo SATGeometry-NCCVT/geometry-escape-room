@@ -1,0 +1,18 @@
+#visual-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:0;margin:18px 0;list-style:none}
+#visual-track li{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 2px;border:1px solid #526177;border-radius:9px;background:#0b1422;color:#a1b2c8;font-size:14px}
+#visual-track li strong{font-size:19px}#visual-track li small{font-size:11px}
+#visual-track li[data-status=complete]{border-color:#e5c477;color:#e5c477;background:#30291d}
+#visual-track li[data-status=available],#visual-track li[data-status=preview]{border-color:#65c8e5;color:#b6ecff;background:#142d40}
+#dashboard .room-card.completed{border-color:#e5c477;box-shadow:0 0 18px #e5c47722}
+#dashboard .room-card.completed .room-status{color:#e5c477}
+#dashboard .room-card.locked{opacity:.82;filter:saturate(.55)}
+#dashboard .room-card:not(.locked):not(.completed){border-color:#65c8e5;box-shadow:0 0 18px #65c8e51c}
+.visual-key-pop{animation:visual-key-pop .85s ease-out}
+.visual-cleared{animation:visual-cleared .85s ease-out}
+.visual-unlock::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0b1422 0 49%,#e5c477 49% 51%,#0b1422 51%);animation:visual-door .85s ease-out forwards}
+@keyframes visual-key-pop{0%{transform:scale(.8)}40%{transform:scale(1.15);box-shadow:0 0 30px #e5c477}100%{transform:scale(1)}}
+@keyframes visual-cleared{50%{box-shadow:0 0 30px #e5c477}}
+@keyframes visual-door{0%{clip-path:polygon(0 0,100% 0,100% 100%,0 100%);opacity:.9}100%{clip-path:polygon(0 0,0 0,0 100%,0 100%);opacity:0}}
+@media(max-width:520px){#visual-track{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.visual-key-pop,.visual-cleared,.visual-unlock::after{animation:none!important}.visual-unlock::after{display:none}}
+@media print{#visual-track,.visual-unlock::after{display:none}}
