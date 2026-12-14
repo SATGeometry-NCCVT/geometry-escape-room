@@ -1,0 +1,813 @@
+
+/* ========================================
+   STARK MATH LAB
+   ESCAPE THE VAULT - WEBSITE DESIGN
+======================================== */
+
+:root {
+    --background: #080f1c;
+    --panel: #111d2e;
+    --border: #2c3e55;
+    --gold: #e5c477;
+    --text: #f1f5f9;
+    --muted: #a1b2c8;
+    --green: #38e5a5;
+    --red: #ff647c;
+    --blue: #60a5fa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(
+            ellipse at top,
+            #1a2d45 0%,
+            #080f1c 65%
+        );
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+/* TOP NAVIGATION */
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 5%;
+    background: #080e18;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    color: var(--gold);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.brand-icon {
+    font-size: 28px;
+    margin-right: 8px;
+}
+
+.system-status {
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 30px 24px;
+}
+
+h1, h2, h3, h4 {
+    line-height: 1.25;
+}
+
+h2 {
+    color: var(--gold);
+}
+
+p {
+    color: var(--muted);
+}
+
+/* MISSION INTRODUCTION */
+
+.hero {
+    text-align: center;
+    padding: 55px 20px 45px;
+}
+
+.classification {
+    color: var(--green);
+    font-size: 12px;
+    letter-spacing: 4px;
+}
+
+.vault-icon {
+    font-size: 100px;
+    margin: 25px 0;
+    filter: drop-shadow(
+        0 0 25px rgba(229,196,119,.35)
+    );
+    animation: float 4s ease-in-out infinite;
+}
+
+.hero h1 {
+    font-size: clamp(35px, 6vw, 70px);
+    letter-spacing: 6px;
+    margin: 10px 0;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(229,196,119,.2);
+}
+
+.hero h2 {
+    color: var(--text);
+    font-weight: 400;
+    letter-spacing: 3px;
+    font-size: 22px;
+}
+
+.hero p {
+    font-size: 17px;
+}
+
+/* STATISTICS */
+
+.mission-stats,
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 30px auto;
+    max-width: 750px;
+}
+
+.mission-stats div,
+.dashboard-stats div {
+    background: rgba(17,29,46,.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 10px;
+    text-align: center;
+}
+
+.mission-stats strong,
+.dashboard-stats strong {
+    display: block;
+    color: var(--gold);
+    font-size: 32px;
+}
+
+.mission-stats span,
+.dashboard-stats span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* PANELS */
+
+.panel {
+    background: linear-gradient(
+        145deg,
+        #142235,
+        #101a29
+    );
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 28px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.2);
+}
+
+.panel h2,
+.panel h3 {
+    margin-top: 0;
+}
+
+.briefing li {
+    padding: 5px 0;
+}
+
+.warning {
+    color: var(--gold);
+    background: rgba(229,196,119,.08);
+    border-left: 4px solid var(--gold);
+    padding: 14px;
+}
+
+/* TEAM REGISTRATION */
+
+.team-panel {
+    max-width: 650px;
+    margin: 30px auto;
+    text-align: center;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 14px;
+    background: #080f1c;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid var(--gold);
+    border-color: var(--gold);
+}
+
+/* BUTTONS */
+
+button {
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 4px;
+}
+
+.primary-button {
+    background: linear-gradient(
+        135deg,
+        #f0d797,
+        #c39c48
+    );
+    color: #101827;
+    border: none;
+    border-radius: 8px;
+    padding: 16px 28px;
+    letter-spacing: 2px;
+    font-size: 14px;
+    margin: 10px 0;
+}
+
+.primary-button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px rgba(229,196,119,.35);
+}
+
+.secondary-button {
+    background: #19283d;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 20px;
+    margin: 10px 0;
+}
+
+.secondary-button:hover:not(:disabled) {
+    background: #263b54;
+    border-color: var(--gold);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: .45;
+}
+
+/* MISSION DASHBOARD */
+
+.dashboard-heading {
+    margin-top: 35px;
+}
+
+.dashboard-heading h2 {
+    font-size: 32px;
+    margin-bottom: 5px;
+}
+
+.progress-track {
+    height: 16px;
+    background: #080f1c;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 20px;
+    background: linear-gradient(
+        90deg,
+        #179d72,
+        #45efb5
+    );
+    transition: width .5s ease;
+    box-shadow: 0 0 15px #38e5a5;
+}
+
+/* SECRET KEY INVENTORY */
+
+.inventory-panel {
+    text-align: center;
+}
+
+.key-inventory {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 15px;
+    max-width: 700px;
+    margin: 20px auto;
+}
+
+.key-slot {
+    background: #080f1c;
+    border: 1px dashed #42526a;
+    border-radius: 12px;
+    min-height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: var(--muted);
+}
+
+.key-slot.collected {
+    background: rgba(229,196,119,.12);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 18px rgba(229,196,119,.2);
+}
+
+/* DAY HEADINGS */
+
+.day-heading {
+    font-size: 17px;
+    letter-spacing: 4px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-top: 40px;
+}
+
+/* ESCAPE ROOM CARDS */
+
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin: 25px 0;
+}
+
+.room-one {
+    --accent: #38e5a5;
+}
+
+.room-two {
+    --accent: #60a5fa;
+}
+
+.room-three {
+    --accent: #bd93ff;
+}
+
+.room-four {
+    --accent: #f7bb65;
+}
+
+.room-five {
+    --accent: #ff8199;
+}
+
+.room-six {
+    --accent: #59dce8;
+}
+
+.room-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+        145deg,
+        #17263b,
+        #101927
+    );
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 14px;
+    padding: 25px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    transition: .25s ease;
+}
+
+.room-card:not(.locked):hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+    box-shadow: 0 0 20px rgba(0,0,0,.4);
+}
+
+.room-number {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+}
+
+.room-icon {
+    font-size: 65px;
+    padding: 18px 0;
+}
+
+.room-card h3 {
+    font-size: 23px;
+    margin: 8px 0;
+}
+
+.room-card h4 {
+    color: var(--accent);
+    font-size: 14px;
+    margin: 5px 0 15px;
+}
+
+.room-card p {
+    font-size: 13px;
+    margin: 4px 0;
+}
+
+.room-status {
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin: auto 0 0;
+    padding-top: 20px;
+}
+
+.room-button {
+    background: var(--accent);
+    color: #08111d;
+    border: none;
+    border-radius: 7px;
+    padding: 13px 10px;
+    margin-top: 12px;
+    width: 100%;
+    letter-spacing: 1px;
+}
+
+.room-button:hover:not(:disabled) {
+    filter: brightness(1.2);
+}
+
+.room-card.locked {
+    opacity: .65;
+    border-top-color: #526177;
+}
+
+.locked .room-status {
+    color: #a1b2c8;
+}
+
+.locked .room-button {
+    background: #344155;
+    color: #c0cad8;
+}
+
+.room-card.completed {
+    border-color: var(--green);
+    box-shadow: 0 0 18px rgba(56,229,165,.12);
+}
+
+/* MASTER VAULT */
+
+.master-vault {
+    text-align: center;
+    margin: 45px 0 25px;
+    padding: 45px 25px;
+    background: radial-gradient(
+        ellipse at center,
+        #343024,
+        #121a27
+    );
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    box-shadow: 0 0 35px rgba(229,196,119,.1);
+}
+
+.master-icon {
+    font-size: 80px;
+}
+
+.master-vault h2 {
+    font-size: 32px;
+    letter-spacing: 5px;
+}
+
+.master-vault.locked {
+    border-color: #596171;
+    box-shadow: none;
+}
+
+.save-status {
+    color: var(--green);
+    text-align: center;
+    font-size: 12px;
+}
+
+/* SAT QUESTION SCREEN */
+
+#room-screen,
+#final-screen {
+    max-width: 950px;
+    margin: 30px auto;
+}
+
+.question-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 25px;
+    margin: 20px 0;
+}
+
+.question-number {
+    color: var(--gold);
+    letter-spacing: 2px;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.question-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 20px auto;
+    background: white;
+    border-radius: 8px;
+}
+
+.answer-options {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.answer-option {
+    padding: 15px;
+    border: 1px solid var(--border);
+    background: #19283d;
+    color: var(--text);
+    border-radius: 8px;
+    text-align: left;
+}
+
+.answer-option:hover:not(:disabled) {
+    border-color: var(--blue);
+    background: #203751;
+}
+
+.answer-option.selected {
+    border-color: var(--gold);
+}
+
+.correct {
+    color: var(--green);
+    border-color: var(--green) !important;
+}
+
+.incorrect {
+    color: var(--red);
+    border-color: var(--red) !important;
+}
+
+.feedback {
+    padding: 12px;
+    font-weight: 600;
+}
+
+/* ESCAPE CHALLENGES */
+
+#challenge-container {
+    background: linear-gradient(
+        145deg,
+        #172c35,
+        #111d2e
+    );
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 30px;
+    margin-top: 35px;
+}
+
+#challenge-container h2 {
+    color: var(--green);
+}
+
+.challenge-panel {
+    background: #080f1c;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 25px;
+    margin: 20px 0;
+}
+
+.hint-button {
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 10px 18px;
+    border-radius: 8px;
+}
+
+.hint-text {
+    color: var(--gold);
+    background: rgba(229,196,119,.08);
+    padding: 15px;
+    border-radius: 8px;
+}
+
+/* MAZE */
+
+.maze-grid {
+    display: grid;
+    gap: 5px;
+    max-width: 650px;
+    margin: 25px auto;
+}
+
+.maze-cell {
+    min-height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #17263b;
+    color: var(--text);
+    padding: 5px;
+}
+
+.maze-cell.wall {
+    background: #03070e;
+    cursor: default;
+}
+
+.maze-cell.active {
+    background: var(--green);
+    color: #08111d;
+}
+
+.maze-cell.visited {
+    background: #185a4a;
+}
+
+/* COMBINATION LOCK */
+
+.code-input {
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 10px;
+    color: var(--gold);
+    max-width: 350px;
+    display: block;
+    margin: 20px auto;
+}
+
+/* VICTORY SCREEN */
+
+#victory-screen {
+    text-align: center;
+    padding: 50px 20px;
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    background: radial-gradient(
+        ellipse at center,
+        #263d35,
+        #101827
+    );
+}
+
+.victory-icon {
+    font-size: 110px;
+    animation: float 3s ease-in-out infinite;
+}
+
+#victory-screen h1 {
+    color: var(--gold);
+    font-size: clamp(30px, 5vw, 55px);
+    letter-spacing: 4px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    border-top: 1px solid var(--border);
+    padding: 25px;
+    margin-top: 40px;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+/* ANIMATIONS */
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* CHROMEBOOK AND TABLET SUPPORT */
+
+@media (max-width: 900px) {
+    .room-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 15px;
+    }
+
+    .room-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .top-bar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .brand {
+        font-size: 16px;
+    }
+
+    .hero {
+        padding: 30px 5px;
+    }
+
+    .hero h1 {
+        letter-spacing: 2px;
+    }
+
+    .mission-stats,
+    .dashboard-stats {
+        gap: 6px;
+    }
+
+    .mission-stats strong,
+    .dashboard-stats strong {
+        font-size: 24px;
+    }
+
+    .key-inventory {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .master-vault h2 {
+        font-size: 24px;
+    }
+}
+
+/* PRINTABLE COMPLETION CERTIFICATE */
+
+@media print {
+    body {
+        background: white;
+        color: black;
+    }
+
+    header,
+    footer,
+    main > section:not(#victory-screen),
+    button {
+        display: none !important;
+    }
+
+    #victory-screen {
+        background: white;
+        border: 3px solid #b18b3e;
+        color: black;
+    }
+
+    #victory-screen p,
+    #victory-screen h2 {
+        color: black;
+    }
+}
