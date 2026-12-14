@@ -42,3 +42,16 @@
   }
   #public-access > [hidden] { display:none !important; }
 }
+
+/* V2.5.4 - Consistent button typography */
+#public-access > :is(button,a.secondary-button) {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-decoration: none;
+    text-align: center;
+    min-height: 52px;
+}
