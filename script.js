@@ -339,6 +339,7 @@ function enterRoom(roomId) {
     if (!room) return;
 
     activeRoom = roomId;
+    $("room-learning-support").href = "student-resources.html#chamber-" + roomId;
 
     showScreen("room-screen");
 

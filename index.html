@@ -8,7 +8,7 @@
     <title>Escape the Vault | SAT Geometry</title>
    
 <link rel="stylesheet" href="style.css?v=221">
-<script src="script.js?v=231c" defer></script>
+<script src="script.js?v=26" defer></script>
 <script src="questions.js?v=222" defer></script>
 <script src="challenges.js?v=2225" defer></script>
 <style>
@@ -18,7 +18,7 @@
 .top-bar { flex-wrap:wrap; gap:12px; }
 @media print { #bonus-panel, #bonus-open { display:none !important; } .reference-sheet-link { display:none !important; } }
 </style>
-<script src="bonus.js?v=231c" defer></script>
+<script src="bonus.js?v=26" defer></script>
 <link rel="stylesheet" href="visuals.css?v=24a">
 <script src="visuals.js?v=24a" defer></script>
 <link rel="stylesheet" href="celebrations.css?v=24b">
@@ -103,7 +103,7 @@
         </p>
     </section>
 
-    <section id="public-access" class="panel" hidden><h2>Choose your access</h2><p>Free classroom review activity. No accounts required.</p><button id="student-access" class="primary-button">STUDENT MISSION</button> <button id="teacher-access" class="secondary-button">TEACHER SETUP</button> <a id="preview-access" target="_blank" rel="noopener" class="secondary-button">TEACHER PREVIEW</a> <a href="teacher-instruction-guide.pdf" target="_blank" rel="noopener" class="secondary-button">TEACHER INSTRUCTION GUIDE</a></section>
+    <section id="public-access" class="panel" hidden><h2>Choose your access</h2><p>Free classroom review activity. No accounts required.</p><button id="student-access" class="primary-button">STUDENT MISSION</button> <button id="teacher-access" class="secondary-button">TEACHER SETUP</button> <a id="preview-access" target="_blank" rel="noopener" class="secondary-button">TEACHER PREVIEW</a> <a href="teacher-instruction-guide.pdf" target="_blank" rel="noopener" class="secondary-button">TEACHER INSTRUCTION GUIDE</a> <a href="student-resources.html" target="_blank" rel="noopener" class="secondary-button">STUDENT RESOURCES</a></section>
 <section id="teacher-setup" class="panel" hidden><h2>Configure your classroom</h2><p>Settings are included in the classroom link. New links contain a PIN hash rather than the readable PIN. This is a classroom safeguard, not secure authentication. Use a disposable classroom code.</p><form id="classroom-form">
 <label>Teacher name (optional)<input name="teacher" maxlength="80"></label><label>School (optional)<input name="school" maxlength="80"></label>
 <label>Format<select name="days"><option value="2">Two days</option><option value="1">One day</option><option value="0">Self-paced</option></select></label>
@@ -386,6 +386,7 @@
         <h2 id="active-room-title"></h2>
 
         <div id="room-progress"></div>
+        <p><a id="room-learning-support" class="reference-sheet-link" href="student-resources.html" target="_blank" rel="noopener">LEARNING SUPPORT ↗</a></p>
 
         <div id="question-container"></div>
 
