@@ -8,7 +8,7 @@ const boot=()=>{
  let previous=null;
  const animate=(node,cls)=>{node.classList.remove(cls);void node.offsetWidth;node.classList.add(cls);setTimeout(()=>node.classList.remove(cls),1000);};
  function sync(){
-  if(dashboard.hidden)return;
+  if(dashboard.hidden||config.practice)return;
   const cards=steps.map((_,i)=>document.getElementById('room-card-'+(i+1)));
   const current=cards.map(c=>c.classList.contains('completed')?'complete':c.classList.contains('locked')?'locked':'available');
   const teacher=typeof preview!=='undefined'&&preview;

@@ -10,10 +10,11 @@ const params = new URLSearchParams(location.search);
 const classroomMode = params.has("classroom");
 function readConfig(){
  let c={}; try{c=JSON.parse(params.get('classroom')||'{}')||{};}catch(e){}
- return {id:typeof c.id==='string'&&/^[a-z0-9-]{1,60}$/.test(c.id)?c.id:'default', teacher:String(c.teacher||'').slice(0,80),school:String(c.school||'').slice(0,80), days:[1,2,0].includes(c.days)?c.days:2, minutes:[45,60,75,90,120,180].includes(c.minutes)?c.minutes:90, approval:c.approval===true, hints:c.hints!==false,bonus:c.bonus!==false, penalty:[0,30,60,120].includes(c.penalty)?c.penalty:60,cooldown:[0,15,30,60].includes(c.cooldown)?c.cooldown:30,pinHash:/^[a-f0-9]{64}$/.test(c.pinHash)?c.pinHash:'', legacyPin:/^\d{4}$/.test(c.pin)?c.pin:''};
+ const selected=Array.isArray(c.rooms)?[...new Set(c.rooms.filter(n=>Number.isInteger(n)&&n>=1&&n<=7))]:[];
+ return {practice:c.mode==='practice'&&selected.length>0, selected, id:typeof c.id==='string'&&/^[a-z0-9-]{1,60}$/.test(c.id)?c.id:'default', teacher:String(c.teacher||'').slice(0,80),school:String(c.school||'').slice(0,80), days:[1,2,0].includes(c.days)?c.days:2, minutes:[45,60,75,90,120,180].includes(c.minutes)?c.minutes:90, approval:c.approval===true, hints:c.hints!==false,bonus:c.bonus!==false, penalty:[0,30,60,120].includes(c.penalty)?c.penalty:60,cooldown:[0,15,30,60].includes(c.cooldown)?c.cooldown:30,pinHash:/^[a-f0-9]{64}$/.test(c.pinHash)?c.pinHash:'', legacyPin:/^\d{4}$/.test(c.pin)?c.pin:''};
 }
 const config=readConfig();
-const STORAGE_KEY='starkGeometryPublic22:'+config.id;
+const STORAGE_KEY='starkGeometryPublic22:'+config.id+(config.practice?':practice':'');
 
 const rooms = [
     {
@@ -54,7 +55,10 @@ const rooms = [
     }
 ];
 
-const TOTAL_QUESTIONS = 54;
+if(config.practice&&config.selected.includes(7)) rooms.push({id:7,name:'The Reactor Room',topic:'Volume & Surface Area',total:10});
+const assignedRooms=rooms.filter(r=>!config.practice||config.selected.includes(r.id));
+const TOTAL_QUESTIONS=assignedRooms.reduce((n,r)=>n+r.total,0);
+const ROOM_TOTAL=assignedRooms.length;
 
 let activeRoom = null;
 const preview = !classroomMode && params.get("preview") === "1";
@@ -81,7 +85,7 @@ const $ = id => document.getElementById(id);
 function newGame(teamName) {
     return {
         teamName: teamName,
-        approvalRequired: approvalRequired, pending: {}, pausedAt: null, pausedMs: 0, day2: config.days!==2,
+        approvalRequired: approvalRequired, pending: {}, pausedAt: null, pausedMs: 0, day2: config.practice||config.days!==2,
         answers: {},
         completedRooms: [],
         keys: {},
@@ -111,7 +115,7 @@ function loadProgress() {
         }
 
         if(data.completedRooms.includes(4)) data.day2=true;
-        if(data.completedRooms.includes(3)&&!data.day2&&!data.pausedAt) data.pausedAt=Date.now();
+        if(!config.practice&&data.completedRooms.includes(3)&&!data.day2&&!data.pausedAt) data.pausedAt=Date.now();
         return data;
     } catch (error) {
         return null;
@@ -194,10 +198,10 @@ function showScreen(screenId) {
     if(!introVisible) $("teacher-setup").hidden=true;
 
     document.querySelector(".hero").hidden =
-        !introVisible;
+        !introVisible||config.practice;
 
     document.querySelector(".briefing").hidden =
-        !introVisible;
+        !introVisible||config.practice;
 
     window.scrollTo(0, 0);
 }
@@ -232,7 +236,7 @@ function roomQuestionCount(roomId) {
 }
 
 function isRoomUnlocked(roomId) {
-    return preview || ((roomId < 4 || state.day2 === true || (state.completedRooms.includes(4))) && (roomId === 1 || state.completedRooms.includes(roomId - 1)));
+    return config.practice ? config.selected.includes(roomId) : preview || ((roomId < 4 || state.day2 === true || (state.completedRooms.includes(4))) && (roomId === 1 || state.completedRooms.includes(roomId - 1)));
 }
 
 function isRoomComplete(roomId) {
@@ -256,20 +260,20 @@ function updateDashboard() {
     $("progress-fill").style.width = percent + "%";
 
     $("progress-text").textContent =
-        correct + " of 54 questions completed (" +
+        correct + " of "+TOTAL_QUESTIONS+" questions completed (" +
         percent + "%)";
 
     $("question-count").textContent =
-        correct + "/54";
+        correct + "/"+TOTAL_QUESTIONS;
 
     $("room-count").textContent =
-        completed + "/6";
+        completed + "/"+ROOM_TOTAL;
 
     $("hint-count").textContent =
         state.hints.length;
 
     $("key-count").textContent =
-        completed + " of 6 keys collected";
+        completed + " of "+ROOM_TOTAL+" keys collected";
 
     rooms.forEach(room => {
         const card = $("room-card-" + room.id);
@@ -277,6 +281,8 @@ function updateDashboard() {
         const button = card.querySelector(".room-button");
         const keySlot = $("key-" + room.id);
 
+        card.hidden=config.practice&&!config.selected.includes(room.id);
+        keySlot.hidden=card.hidden;
         const unlocked = isRoomUnlocked(room.id);
         const complete = isRoomComplete(room.id);
 
@@ -311,6 +317,9 @@ function updateDashboard() {
         }
     });
 
+    $("practice-seven").hidden=!config.practice||!config.selected.includes(7);
+    $("master-vault").hidden=config.practice;
+    $("practice-results").hidden=!config.practice||!state.escaped;
     const vaultUnlocked = preview || rooms.every(
         room => isRoomComplete(room.id)
     );
@@ -353,6 +362,7 @@ function enterRoom(roomId) {
 
     $("challenge-container").hidden = true;
 
+    if(roomId===7&&config.practice){$("question-container").replaceChildren();$("room-progress").textContent=room.topic+" | "+roomQuestionCount(7)+"/10 questions solved";window.openPracticeReactor();return;}
     if (preview) {
         window.renderTeacherQuestions(roomId);
     } else if (typeof window.renderQuestions === "function") {
@@ -456,7 +466,8 @@ function completeRoom(roomId, secretKey) {
     }
 
     if(state.pending) delete state.pending[roomId];
-    if (!preview && roomId === 3 && !state.day2 && !state.pausedAt) state.pausedAt = Date.now();
+    if (!config.practice && !preview && roomId === 3 && !state.day2 && !state.pausedAt) state.pausedAt = Date.now();
+    if(config.practice&&assignedRooms.every(r=>isRoomComplete(r.id))&&!state.escaped){state.escaped=true;state.finishedAt=Date.now();saveProgress();showVictory();return true;}
     saveProgress();
     showDashboard();
 
@@ -512,7 +523,7 @@ function renderTeacherChallengeReference(roomId) {
 }
 
 function enterVault() {
-    if (!state) return;
+    if (!state||config.practice) return;
 
     if (!preview && !rooms.every(r => isRoomComplete(r.id))) {
         return;
@@ -560,16 +571,16 @@ function showVictory() {
         ...(config.teacher?["Teacher: "+config.teacher]:[]),
         ...(config.school?["School: "+config.school]:[]),
         "SAT Questions Solved: " +
-            correctQuestionCount() + "/54",
-        "Chambers Escaped: " +
-            state.completedRooms.length + "/6",
+            correctQuestionCount() + "/"+TOTAL_QUESTIONS,
+        (config.practice?"Chambers Completed: ":"Chambers Escaped: ") +
+            state.completedRooms.length + "/"+ROOM_TOTAL,
         "Secret Keys Collected: " +
-            Object.keys(state.keys).length + "/6",
+            Object.keys(state.keys).length + "/"+ROOM_TOTAL,
         "Hints Used: " + state.hints.length,
         "Incorrect Attempts: " +
             state.incorrectAttempts,
         ...performanceLines(),
-        "MISSION STATUS: SUCCESS"
+        config.practice?"PRACTICE STATUS: COMPLETE":"MISSION STATUS: SUCCESS"
     ];
 
     lines.forEach(line => {
@@ -624,6 +635,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     setupPublic();
+    setupPractice();
     if (preview) { state = newGame("TEACHER PREVIEW"); showDashboard(); }
     else { showScreen("team-setup"); }
 });
@@ -648,7 +660,7 @@ function updateTeacherPanel(){
  const panel=$("teacher-progress");panel.replaceChildren();
  const p=document.createElement("p");p.textContent=performanceLines().join(" | ");panel.append(p);
  if(preview){const t=document.createElement("p");t.textContent="TEACHER PREVIEW — no student data saved";panel.append(t);return;}
- if(state.pausedAt){const t=document.createElement("h3");t.textContent="DAY 1 COMPLETE — MISSION PAUSED";panel.append(t);const b=document.createElement("button");b.className="primary-button";b.textContent=hasPin?"AUTHORIZE DAY 2":"RESUME DAY 2";b.onclick=async()=>{if(hasPin && !(await verifyPin(prompt("Teacher PIN"))))return;state.pausedMs=(state.pausedMs||0)+Date.now()-state.pausedAt;state.pausedAt=null;state.day2=true;showDashboard();};panel.append(b);}
+ if(!config.practice&&state.pausedAt){const t=document.createElement("h3");t.textContent="DAY 1 COMPLETE — MISSION PAUSED";panel.append(t);const b=document.createElement("button");b.className="primary-button";b.textContent=hasPin?"AUTHORIZE DAY 2":"RESUME DAY 2";b.onclick=async()=>{if(hasPin && !(await verifyPin(prompt("Teacher PIN"))))return;state.pausedMs=(state.pausedMs||0)+Date.now()-state.pausedAt;state.pausedAt=null;state.day2=true;showDashboard();};panel.append(b);}
 }
 function teacherSettings(){
  if(classroomMode)return;
@@ -667,6 +679,20 @@ function setupPublic(){
  $('student-access').onclick=()=>{$('teacher-setup').hidden=true;$('team-setup').scrollIntoView();};
  $('preview-access').href=location.pathname+'?preview=1&v=2225';
  $('classroom-summary').textContent=(config.teacher?config.teacher+' • ':'')+(config.school?config.school+' • ':'')+(config.days===0?'Self-paced':config.days+' day(s), '+config.minutes+' minutes per day')+' • Approval '+(approvalRequired?'required':'not required');
- form.onsubmit=async e=>{e.preventDefault();if(classroomMode)return;const f=new FormData(form);const pin=String(f.get('pin')||'');if((f.has('approval')||Number(f.get('days'))===2)&&!/^\d{4}$/.test(pin)){ $('link-status').textContent='Enter a four-digit classroom PIN for approval or the two-day checkpoint.';return;}const c={id:crypto.randomUUID(),teacher:f.get('teacher'),school:f.get('school'),days:Number(f.get('days')),minutes:Number(f.get('minutes')),approval:f.has('approval'),hints:f.has('hints'),bonus:f.has('bonus'),penalty:Number(f.get('penalty')),cooldown:Number(f.get('cooldown'))};if(pin){try{c.pinHash=await hashPin(c.id,pin);}catch(e){$('link-status').textContent='PIN verification requires HTTPS. Open the hosted website.';return;}}const u=new URL(location.pathname,location.origin);u.searchParams.set('classroom',JSON.stringify(c));$('classroom-link').value=u.href;$('link-status').textContent='Classroom link ready. Copy it into your learning management system.';};
+ form.onsubmit=async e=>{e.preventDefault();if(classroomMode)return;const f=new FormData(form);const practice=f.get('mode')==='practice';const selected=f.getAll('rooms').map(Number);if(practice&&!selected.length){$('link-status').textContent='Select at least one chamber.';return;}const pin=String(f.get('pin')||'');if((f.has('approval')||(!practice&&Number(f.get('days'))===2))&&!/^\d{4}$/.test(pin)){ $('link-status').textContent='Enter a four-digit classroom PIN for approval or the two-day checkpoint.';return;}const c={mode:practice?'practice':'full',rooms:practice?selected:[],id:crypto.randomUUID(),teacher:f.get('teacher'),school:f.get('school'),days:practice?0:Number(f.get('days')),minutes:Number(f.get('minutes')),approval:f.has('approval'),hints:f.has('hints'),bonus:!practice&&f.has('bonus'),penalty:Number(f.get('penalty')),cooldown:Number(f.get('cooldown'))};if(pin){try{c.pinHash=await hashPin(c.id,pin);}catch(e){$('link-status').textContent='PIN verification requires HTTPS. Open the hosted website.';return;}}const u=new URL(location.pathname,location.origin);u.searchParams.set('classroom',JSON.stringify(c));$('classroom-link').value=u.href;$('link-status').textContent='Classroom link ready. Copy it into your learning management system.';};
  $('copy-link').onclick=async()=>{const v=$('classroom-link');if(!v.value)return;try{await navigator.clipboard.writeText(v.value);$('link-status').textContent='Link copied.';}catch(e){v.select();$('link-status').textContent='Press Ctrl+C to copy the selected link.';}};
+}
+
+function setupPractice(){
+ const form=$('classroom-form'), mode=form.elements.mode, choices=$('practice-choices');
+ const sync=()=>{const on=mode.value==='practice';choices.hidden=!on;for(const n of ['days','bonus']){form.elements[n].disabled=on;form.elements[n].closest('label').hidden=on;}};
+ mode.onchange=sync;sync();
+ if(!config.practice)return;
+ $('classroom-summary').textContent='Individual chamber practice • '+assignedRooms.map(r=>r.topic).join(' • ')+' • Approval '+(approvalRequired?'required':'not required');
+ document.querySelector('.hero').hidden=true;document.querySelector('.briefing').hidden=true;
+ document.querySelectorAll('.day-heading').forEach((e,i)=>{e.hidden=i>0;if(!i)e.textContent='ASSIGNED PRACTICE CHAMBERS';});
+ $('visual-track').hidden=true;$('visual-summary').hidden=true;
+ $('victory-screen').querySelector('h1').textContent='PRACTICE COMPLETE';$('victory-screen').querySelector('h2').textContent='All assigned chambers completed!';
+ $('practice-results').onclick=showVictory;$('practice-back').hidden=false;$('practice-back').onclick=showDashboard;
+ $('start-mission').textContent='BEGIN PRACTICE';
 }

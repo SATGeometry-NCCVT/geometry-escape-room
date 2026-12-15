@@ -8,7 +8,7 @@
     <title>Escape the Vault | SAT Geometry</title>
    
 <link rel="stylesheet" href="style.css?v=221">
-<script src="script.js?v=27" defer></script>
+<script src="script.js?v=28" defer></script>
 <script src="questions.js?v=222" defer></script>
 <script src="challenges.js?v=27" defer></script>
 <style>
@@ -18,14 +18,14 @@
 .top-bar { flex-wrap:wrap; gap:12px; }
 @media print { #bonus-panel, #bonus-open { display:none !important; } .reference-sheet-link { display:none !important; } }
 </style>
-<script src="bonus.js?v=27" defer></script>
+<script src="bonus.js?v=28" defer></script>
 <link rel="stylesheet" href="visuals.css?v=24a">
-<script src="visuals.js?v=24a" defer></script>
+<script src="visuals.js?v=28" defer></script>
 <link rel="stylesheet" href="celebrations.css?v=27">
-<script src="celebrations.js?v=27" defer></script>
-<script src="reports.js?v=27" defer></script>
+<script src="celebrations.js?v=28" defer></script>
+<script src="reports.js?v=28" defer></script>
 <link rel="stylesheet" href="accessibility.css?v=254">
-</head>
+<style>[hidden]{display:none!important} #practice-choices label{display:block;margin:.5rem 0}</style></head>
 
 
 <body>
@@ -103,10 +103,10 @@
         </p>
     </section>
 
-    <section id="public-access" class="panel" hidden><h2>Choose your access</h2><p>Free classroom review activity. No accounts required.</p><button id="student-access" class="primary-button">STUDENT MISSION</button> <button id="teacher-access" class="secondary-button">TEACHER SETUP</button> <a id="preview-access" target="_blank" rel="noopener" class="secondary-button">TEACHER PREVIEW</a> <a href="teacher-instruction-guide.pdf" target="_blank" rel="noopener" class="secondary-button">TEACHER INSTRUCTION GUIDE</a> <a href="student-resources.html" target="_blank" rel="noopener" class="secondary-button">STUDENT RESOURCES</a></section>
+    <section id="public-access" class="panel" hidden><h2>Choose your access</h2><p>Free classroom review activity. No accounts required.</p><button id="student-access" class="primary-button">STUDENT MISSION</button> <button id="teacher-access" class="secondary-button">TEACHER SETUP</button> <a id="preview-access" target="_blank" rel="noopener" class="secondary-button">TEACHER PREVIEW</a> <a href="teacher-instruction-guide.pdf?v=28" target="_blank" rel="noopener" class="secondary-button">TEACHER INSTRUCTION GUIDE</a> <a href="student-resources.html" target="_blank" rel="noopener" class="secondary-button">STUDENT RESOURCES</a></section>
 <section id="teacher-setup" class="panel" hidden><h2>Configure your classroom</h2><p>Settings are included in the classroom link. New links contain a PIN hash rather than the readable PIN. This is a classroom safeguard, not secure authentication. Use a disposable classroom code.</p><form id="classroom-form">
 <label>Teacher name (optional)<input name="teacher" maxlength="80"></label><label>School (optional)<input name="school" maxlength="80"></label>
-<label>Format<select name="days"><option value="2">Two days</option><option value="1">One day</option><option value="0">Self-paced</option></select></label>
+<label>Activity mode<select name="mode"><option value="full">Full Escape Room</option><option value="practice">Individual Chamber Practice</option></select></label><fieldset id="practice-choices" hidden><legend>Select practice chambers</legend><label><input type="checkbox" name="rooms" value="1" style="width:auto"> 1. Parallel & Perpendicular Lines</label><label><input type="checkbox" name="rooms" value="2" style="width:auto"> 2. Circles</label><label><input type="checkbox" name="rooms" value="3" style="width:auto"> 3. Trigonometry</label><label><input type="checkbox" name="rooms" value="4" style="width:auto"> 4. Transformations</label><label><input type="checkbox" name="rooms" value="5" style="width:auto"> 5. Congruence</label><label><input type="checkbox" name="rooms" value="6" style="width:auto"> 6. Similarity</label><label><input type="checkbox" name="rooms" value="7" style="width:auto"> 7. Volume & Surface Area</label></fieldset><label>Format<select name="days"><option value="2">Two days</option><option value="1">One day</option><option value="0">Self-paced</option></select></label>
 <label>Suggested minutes per day<select name="minutes"><option >45</option><option >60</option><option >75</option><option selected>90</option><option >120</option><option >180</option></select></label>
 <label><input type="checkbox" name="approval" checked style="width:auto"> Require teacher approval</label><label><input type="checkbox" name="hints" checked style="width:auto"> Allow hints</label><label><input type="checkbox" name="bonus" checked style="width:auto"> Enable Hidden Bonus Chamber</label><label>Classroom PIN (four digits)<input type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
 <label>Penalty per wrong answer (seconds)<select name="penalty"><option>0</option><option>30</option><option selected>60</option><option>120</option></select></label><label>Retry cooldown (seconds)<select name="cooldown"><option>0</option><option>15</option><option selected>30</option><option>60</option></select></label><button class="primary-button">GENERATE CLASSROOM LINK</button></form><label>Classroom link<input id="classroom-link" readonly></label><button id="copy-link" class="secondary-button">COPY LINK</button><p id="link-status" role="status"></p></section>
@@ -190,7 +190,7 @@
                 <div class="key-slot" id="key-3">🔒</div>
                 <div class="key-slot" id="key-4">🔒</div>
                 <div class="key-slot" id="key-5">🔒</div>
-                <div class="key-slot" id="key-6">🔒</div>
+                <div class="key-slot" id="key-6">🔒</div><div class="key-slot" id="key-7" hidden>🔒</div>
             </div>
 
             <p id="key-count">0 of 6 keys collected</p>
@@ -346,7 +346,7 @@
 
         </div>
 
-        <!-- MASTER VAULT -->
+        <div class="room-grid" id="practice-seven" hidden><article class="room-card" id="room-card-7"><div class="room-number">CHAMBER 07</div><h3>Volume &amp; Surface Area</h3><p id="status-7"></p><button class="room-button" data-room="7">ENTER CHAMBER</button></article></div><button id="practice-results" class="primary-button" hidden>VIEW PRACTICE RESULTS</button><!-- MASTER VAULT -->
 
         <section class="master-vault locked" id="master-vault">
 
@@ -417,7 +417,7 @@
 
         <h2>You Escaped the Vault!</h2>
 
-        <div id="final-results"></div><section id="bonus-report" hidden></section>
+        <button id="practice-back" class="secondary-button" hidden>RETURN TO PRACTICE CHAMBERS</button><div id="final-results"></div><section id="bonus-report" hidden></section>
 
         <button id="print-certificate" class="primary-button">
             PRINT CERTIFICATE
