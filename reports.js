@@ -5,7 +5,7 @@ const accuracy=a=>a.length?`${Math.round(a.filter(Boolean).length/a.length*100)}
 function printReport(cert){
  if(preview||!state?.escaped){alert('Complete a student mission to print results.');return;}
  let bonus;try{bonus=JSON.parse(localStorage.getItem(STORAGE_KEY+':bonus:'+state.teamName+':'+state.startedAt));}catch{}
- const master=Boolean(config.bonus&&bonus?.done), first=state.batchV2?.first||{}, wrong=state.batchV2?.wrong||0;
+ const master=Boolean(config.bonus&&bonus?.done), first=state.batchV2?.first||{}, wrong=(state.batchV2?.wrong||0)+(state.coordinateChallenge?.wrong||0);
  const seconds=Math.max(0,Math.floor((state.finishedAt-state.startedAt-(state.pausedMs||0))/1000));
  const date=new Date(state.finishedAt).toLocaleDateString();
  const team=esc(state.teamName), teacher=esc(config.teacher||'Not specified'), school=esc(config.school||'Not specified');

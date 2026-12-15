@@ -629,7 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function performanceLines(){
- const b=state.batchV2||{}, first=Object.values(b.first||{}), wrong=b.wrong||0;
+ const b=state.batchV2||{}, first=Object.values(b.first||{}), wrong=(b.wrong||0)+(state.coordinateChallenge?.wrong||0);
  const seconds=Math.max(0,Math.floor(((state.finishedAt||state.pausedAt||Date.now())-state.startedAt-(state.pausedMs||0))/1000));
  const fmt=n=>Math.floor(n/60)+"m "+String(n%60).padStart(2,"0")+"s";
  return ["First-attempt accuracy: "+(first.length?Math.round(100*first.filter(Boolean).length/first.length)+"% ("+first.length+" checked)":"Not recorded"),"Time penalty: +"+fmt(wrong*config.penalty),"Active time: "+fmt(seconds),"Adjusted time: "+fmt(seconds+wrong*config.penalty)];
