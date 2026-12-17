@@ -11,7 +11,7 @@ const classroomMode = params.has("classroom");
 function readConfig(){
  let c={}; try{c=JSON.parse(params.get('classroom')||'{}')||{};}catch(e){}
  const selected=Array.isArray(c.rooms)?[...new Set(c.rooms.filter(n=>Number.isInteger(n)&&n>=1&&n<=7))]:[];
- return {practice:c.mode==='practice'&&selected.length>0, selected, id:typeof c.id==='string'&&/^[a-z0-9-]{1,60}$/.test(c.id)?c.id:'default', teacher:String(c.teacher||'').slice(0,80),school:String(c.school||'').slice(0,80), days:[1,2,0].includes(c.days)?c.days:2, minutes:[45,60,75,90,120,180].includes(c.minutes)?c.minutes:90, approval:c.approval===true, hints:c.hints!==false,bonus:c.bonus!==false, penalty:[0,30,60,120].includes(c.penalty)?c.penalty:60,cooldown:[0,15,30,60].includes(c.cooldown)?c.cooldown:30,pinHash:/^[a-f0-9]{64}$/.test(c.pinHash)?c.pinHash:'', legacyPin:/^\d{4}$/.test(c.pin)?c.pin:''};
+ return {practice:c.mode==='practice'&&selected.length>0, selected, id:typeof c.id==='string'&&/^[a-z0-9-]{1,60}$/.test(c.id)?c.id:'default', teacher:String(c.teacher||'').slice(0,80),school:String(c.school||'').slice(0,80), days:[1,2,0].includes(c.days)?c.days:2, minutes:[45,60,75,90,120,180].includes(c.minutes)?c.minutes:90, approval:c.approval===true, hints:c.hints!==false,hintLimit:[1,2,3,5].includes(c.hintLimit)?c.hintLimit:3,hintPenalty:[0,30,60,90,120].includes(c.hintPenalty)?c.hintPenalty:60,bonus:c.bonus!==false, penalty:[0,30,60,120].includes(c.penalty)?c.penalty:60,cooldown:[0,15,30,60].includes(c.cooldown)?c.cooldown:30,pinHash:/^[a-f0-9]{64}$/.test(c.pinHash)?c.pinHash:'', legacyPin:/^\d{4}$/.test(c.pin)?c.pin:''};
 }
 const config=readConfig();
 const STORAGE_KEY='starkGeometryPublic22:'+config.id+(config.practice?':practice':'');
@@ -89,7 +89,7 @@ function newGame(teamName) {
         answers: {},
         completedRooms: [],
         keys: {},
-        hints: [],
+        hints: [], questionHints: {},
         incorrectAttempts: 0,
         startedAt: Date.now(),
         finishedAt: null,
@@ -270,7 +270,7 @@ function updateDashboard() {
         completed + "/"+ROOM_TOTAL;
 
     $("hint-count").textContent =
-        state.hints.length;
+        geometryHints.count(state);
 
     $("key-count").textContent =
         completed + " of "+ROOM_TOTAL+" keys collected";
@@ -576,7 +576,7 @@ function showVictory() {
             state.completedRooms.length + "/"+ROOM_TOTAL,
         "Secret Keys Collected: " +
             Object.keys(state.keys).length + "/"+ROOM_TOTAL,
-        "Hints Used: " + state.hints.length,
+        "Hints Used: " + geometryHints.count(state),
         "Incorrect Attempts: " +
             state.incorrectAttempts,
         ...performanceLines(),
@@ -644,7 +644,8 @@ function performanceLines(){
  const b=state.batchV2||{}, first=Object.values(b.first||{}), wrong=(b.wrong||0)+(state.coordinateChallenge?.wrong||0);
  const seconds=Math.max(0,Math.floor(((state.finishedAt||state.pausedAt||Date.now())-state.startedAt-(state.pausedMs||0))/1000));
  const fmt=n=>Math.floor(n/60)+"m "+String(n%60).padStart(2,"0")+"s";
- return ["First-attempt accuracy: "+(first.length?Math.round(100*first.filter(Boolean).length/first.length)+"% ("+first.length+" checked)":"Not recorded"),"Time penalty: +"+fmt(wrong*config.penalty),"Active time: "+fmt(seconds),"Adjusted time: "+fmt(seconds+wrong*config.penalty)];
+ const hintSeconds=geometryHints.seconds(state);
+ return ["First-attempt accuracy: "+(first.length?Math.round(100*first.filter(Boolean).length/first.length)+"% ("+first.length+" checked)":"Not recorded"),"Wrong-answer penalty: +"+fmt(wrong*config.penalty),"Hint penalty: +"+fmt(hintSeconds),"Active time: "+fmt(seconds),"Adjusted time: "+fmt(seconds+wrong*config.penalty+hintSeconds)];
 }
 function showApproval(id){
  const root=$("challenge-content"); root.replaceChildren();
@@ -665,7 +666,7 @@ function updateTeacherPanel(){
 function teacherSettings(){
  if(classroomMode)return;
  const action=prompt("Teacher controls: enter 1 for preview, 2 to toggle approval, 3 to reset mission.");
- if(action==="1")window.open(location.pathname+"?preview=1&v=2225","_blank","noopener");
+ if(action==="1")window.open(location.pathname+"?preview=1&v=29","_blank","noopener");
  if(action==="2"){approvalRequired=!(state?state.approvalRequired!==false:approvalRequired);if(state){state.approvalRequired=approvalRequired;saveProgress();}alert("Teacher approval "+(approvalRequired?"required":"disabled"));}
  if(action==="3"&&confirm("Erase this device's saved mission?")){localStorage.removeItem(STORAGE_KEY);location.reload();}
 }
@@ -677,9 +678,9 @@ function setupPublic(){
  if(classroomMode){$('teacher-setup').hidden=true;}
  $('teacher-access').onclick=()=>{if(classroomMode)return;$('teacher-setup').hidden=false;$('teacher-setup').scrollIntoView();};
  $('student-access').onclick=()=>{$('teacher-setup').hidden=true;$('team-setup').scrollIntoView();};
- $('preview-access').href=location.pathname+'?preview=1&v=2225';
+ $('preview-access').href=location.pathname+'?preview=1&v=29';
  $('classroom-summary').textContent=(config.teacher?config.teacher+' • ':'')+(config.school?config.school+' • ':'')+(config.days===0?'Self-paced':config.days+' day(s), '+config.minutes+' minutes per day')+' • Approval '+(approvalRequired?'required':'not required');
- form.onsubmit=async e=>{e.preventDefault();if(classroomMode)return;const f=new FormData(form);const practice=f.get('mode')==='practice';const selected=f.getAll('rooms').map(Number);if(practice&&!selected.length){$('link-status').textContent='Select at least one chamber.';return;}const pin=String(f.get('pin')||'');if((f.has('approval')||(!practice&&Number(f.get('days'))===2))&&!/^\d{4}$/.test(pin)){ $('link-status').textContent='Enter a four-digit classroom PIN for approval or the two-day checkpoint.';return;}const c={mode:practice?'practice':'full',rooms:practice?selected:[],id:crypto.randomUUID(),teacher:f.get('teacher'),school:f.get('school'),days:practice?0:Number(f.get('days')),minutes:Number(f.get('minutes')),approval:f.has('approval'),hints:f.has('hints'),bonus:!practice&&f.has('bonus'),penalty:Number(f.get('penalty')),cooldown:Number(f.get('cooldown'))};if(pin){try{c.pinHash=await hashPin(c.id,pin);}catch(e){$('link-status').textContent='PIN verification requires HTTPS. Open the hosted website.';return;}}const u=new URL(location.pathname,location.origin);u.searchParams.set('classroom',JSON.stringify(c));$('classroom-link').value=u.href;$('link-status').textContent='Classroom link ready. Copy it into your learning management system.';};
+ form.onsubmit=async e=>{e.preventDefault();if(classroomMode)return;const f=new FormData(form);const practice=f.get('mode')==='practice';const selected=f.getAll('rooms').map(Number);if(practice&&!selected.length){$('link-status').textContent='Select at least one chamber.';return;}const pin=String(f.get('pin')||'');if((f.has('approval')||(!practice&&Number(f.get('days'))===2))&&!/^\d{4}$/.test(pin)){ $('link-status').textContent='Enter a four-digit classroom PIN for approval or the two-day checkpoint.';return;}const c={mode:practice?'practice':'full',rooms:practice?selected:[],id:crypto.randomUUID(),teacher:f.get('teacher'),school:f.get('school'),days:practice?0:Number(f.get('days')),minutes:Number(f.get('minutes')),approval:f.has('approval'),hints:f.has('hints'),hintLimit:Number(f.get('hintLimit')),hintPenalty:Number(f.get('hintPenalty')),bonus:!practice&&f.has('bonus'),penalty:Number(f.get('penalty')),cooldown:Number(f.get('cooldown'))};if(pin){try{c.pinHash=await hashPin(c.id,pin);}catch(e){$('link-status').textContent='PIN verification requires HTTPS. Open the hosted website.';return;}}const u=new URL(location.pathname,location.origin);u.searchParams.set('classroom',JSON.stringify(c));$('classroom-link').value=u.href;$('link-status').textContent='Classroom link ready. Copy it into your learning management system.';};
  $('copy-link').onclick=async()=>{const v=$('classroom-link');if(!v.value)return;try{await navigator.clipboard.writeText(v.value);$('link-status').textContent='Link copied.';}catch(e){v.select();$('link-status').textContent='Press Ctrl+C to copy the selected link.';}};
 }
 

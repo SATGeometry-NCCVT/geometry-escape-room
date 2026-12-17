@@ -10,8 +10,9 @@ window.renderQuestions = function(roomId) {
   const root=document.getElementById('question-container'); root.replaceChildren();
   const bank=QUESTION_BANK[roomId];
   const data=state.batchV2 ||= {drafts:{},first:{},wrong:0,until:{},last:{}};
+  data.drafts||={};data.first||={};data.until||={};data.last||={};data.wrong||=0;
   const key=i=>roomId+'-'+(i+1), solved=i=>state.answers[key(i)]===true;
-  const intro=document.createElement('p'); intro.textContent='Solve on paper first. Select or enter every answer, then check the chamber together. Incorrect answers add '+config.penalty+' seconds each and trigger a '+config.cooldown+'-second retry cooldown.';root.append(intro);
+  const intro=document.createElement('p'); intro.textContent='Solve on paper first. Select or enter every answer, then check the chamber together. Incorrect answers add '+config.penalty+' seconds each and trigger a '+config.cooldown+'-second retry cooldown.';root.append(intro);geometryHints.budget(root,roomId,state);
   const stats=document.createElement('p');stats.setAttribute('role','status');root.append(stats);
   const cards=[];
   bank.forEach((q,i)=>{
@@ -24,14 +25,14 @@ window.renderQuestions = function(roomId) {
       controls.className='answer-options';controls.style.gridTemplateColumns='repeat(4,1fr)';
       for(const letter of 'ABCD'){const b=document.createElement('button');b.type='button';b.className='answer-option';b.textContent=letter;b.dataset.choice=letter;b.onclick=()=>choose(letter);controls.append(b);}
     }else{const input=document.createElement('input');input.placeholder='Enter a number or fraction';input.setAttribute('aria-label','Answer to question '+(i+1));input.value=data.drafts[k]||'';input.oninput=()=>choose(input.value);controls.append(input);}
-    card.append(controls,feedback);root.append(card);cards.push({card,controls,feedback});
+    card.append(controls,feedback);geometryHints.mount(card,roomId,i+1,{locked:()=>solved(i)});root.append(card);cards.push({card,controls,feedback});
   });
   const submit=document.createElement('button');submit.type='button';submit.className='primary-button';root.append(submit);
   const status=document.createElement('p');status.setAttribute('role','status');root.append(status);
   function refresh(){
     const remaining=bank.map((_,i)=>i).filter(i=>!solved(i));const seconds=Math.max(0,Math.ceil(((data.until[roomId]||0)-Date.now())/1000));
     cards.forEach(({card,controls,feedback},i)=>{const k=key(i),ok=solved(i);card.classList.toggle('correct',ok);controls.querySelectorAll('button,input').forEach(el=>{el.disabled=ok;if(el.dataset.choice){const selected=data.drafts[k]===el.dataset.choice;el.setAttribute('aria-pressed',String(selected));el.style.outline=selected?'3px solid #d4af37':'';}});feedback.className='feedback '+(ok?'correct':data.last[k]==='wrong'?'incorrect':'');feedback.textContent=ok?'✓ Correct — locked':data.last[k]==='wrong'?'Incorrect on last submission — reconsider your work.':'';});
-    const first=Object.values(data.first);stats.textContent='First-attempt accuracy: '+(first.length?Math.round(100*first.filter(Boolean).length/first.length)+'% ('+first.length+' checked)':'Not yet checked')+' | Time penalty: +'+(data.wrong*config.penalty)+' sec';
+    const first=Object.values(data.first);stats.textContent='First-attempt accuracy: '+(first.length?Math.round(100*first.filter(Boolean).length/first.length)+'% ('+first.length+' checked)':'Not yet checked')+' | Time penalty: +'+(data.wrong*config.penalty+geometryHints.seconds(state))+' sec (includes hints)';geometryHints.refresh();
     submit.disabled=!remaining.length||seconds>0;submit.textContent=!remaining.length?'CHAMBER QUESTIONS COMPLETE':seconds?'RETRY IN '+seconds+'s':'CHECK CHAMBER ANSWERS';
     if(seconds)status.textContent='Use this time to review your work.';else if(status.textContent==='Use this time to review your work.')status.textContent='Ready to submit corrections.';
   }
@@ -58,6 +59,6 @@ window.renderTeacherQuestions = function(roomId) {
  const card=make('article','');card.className='question-card';card.append(make('h3','QUESTION '+(i+1)));
  const img=document.createElement('img');img.className='question-image';img.src=q.image;img.alt='Original SAT practice question '+(i+1);img.style.width='min(100%, 720px)';card.append(img);
  const b=make('button','Reveal answer');b.className='secondary-button';const a=make('p','Correct answer: '+q.answer);a.hidden=true;a.className='feedback correct';
- const toggle=show=>{a.hidden=!show;b.textContent=show?'Hide answer':'Reveal answer';b.setAttribute('aria-expanded',String(show));};toggle(false);b.onclick=()=>toggle(a.hidden);answers.push(toggle);card.append(b,a);root.append(card);
+ const toggle=show=>{a.hidden=!show;b.textContent=show?'Hide answer':'Reveal answer';b.setAttribute('aria-expanded',String(show));};toggle(false);b.onclick=()=>toggle(a.hidden);answers.push(toggle);card.append(b,a);geometryHints.mount(card,roomId,i+1);root.append(card);
  });all.onclick=()=>answers.forEach(f=>f(true));hide.onclick=()=>answers.forEach(f=>f(false));
 };
