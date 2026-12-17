@@ -1,85 +1,86 @@
-/* V2.9 — Question-specific coaching, shared chamber budget, separate bonus scoring. */
+/* V2.9.1 — Question-specific coaching, shared chamber budget, separate bonus scoring. */
 (() => {
 'use strict';
 const hints = {
-1:[
-'The triangle has a right angle. Its three interior angles total 180°. Subtract both known angles: 180 − 90 − 13.',
-'Look at z and the given angle w at the intersection. They are opposite, not adjacent. Vertical angles have equal measures.',
-'Subtract the known 47 cm segment from the total of 115 cm. The two remaining equal segments share that difference equally.',
-'Set the two vertical angle expressions equal: 6k + 13 = 8k − 29. Substitute k into either expression, then subtract that angle from 180° to find z.',
-'Trace the angle directly opposite x at the intersection. Vertical angles are congruent, so use its marked measure rather than its supplement.',
-'Angles 1 and 2 are a vertical pair. Compare their measures; there is no need to subtract from 180°.',
-'Let a = 9x − 560. An obtuse angle at the same intersection is 180 − a. Expand a + 3(180 − a), substitute for a, and compare the constant term with −18x + w.',
-'Use corresponding angles on the parallel lines to transfer the 33° angle. It forms a straight angle with x, so subtract 33 from 180.',
-'Transfer the 110° angle using the parallel lines. Then use the linear-pair equation x + 110 = 180.'
-],
-2:[
-'Use A = πr². The radius is 43, so square 43 and keep π in your answer.',
-'A central angle and its intercepted arc have the same degree measure. Identify the marked arc; do not halve its measure as you would for an inscribed angle.',
-'In (x − h)² + (y − k)² = r², the center is (h,k). Move the original center (0,1) down 2 units, keep r = 7, and substitute.',
-'PQ and PR are both radii of 9 inches. The perimeter is 31 inches, so write 9 + 9 + QR = 31 and isolate QR.',
-'The original center is (−2,0) and the radius is 3. Shift the center down 6 and double the radius. Substitute the new center and squared radius into standard circle form.',
-'The coefficient b in bπ is the square of the radius. Calculate (2.1)².',
-'Area is proportional to the square of the radius. Divide the larger radius by the smaller one, cancel n in (129n)/(3n), then square the ratio.',
-'Add the two radian measures using denominator 12: 2π/3 + 5π/12. Multiply the sum by 180/π to convert to degrees.',
-'A circle tangent to the y-axis has radius equal to the horizontal distance from its center to x = 0. For each option, compare |h| with √(r²).',
-'The endpoints of the diameter have x-coordinates 4 and 14. Find the distance between them, then divide by 2.'
-],
-3:[
-'Use TOA: tan x = opposite leg ÷ adjacent leg. Identify the two legs relative to angle x; do not include the hypotenuse.',
-'The hypotenuse is 51 and one leg is 24. Find the other leg using √(51² − 24²). That new leg is adjacent to L; divide it by 51.',
-'Use CAH: cos A = adjacent ÷ hypotenuse. Find the side touching A that is not the hypotenuse, then compare this ratio to the choices.',
-'For the right triangle, the two perpendicular legs are 2√2 and 6√2. Set up area as ½ times their product; use √2 × √2 = 2.',
-'Use CAH: cosine is the adjacent leg divided by the hypotenuse. Identify these relative to x and enter the resulting fraction.',
-'First find angle A from 180° − 90° − 30°. Use the 30-60-90 side ratio 1 : √3 : 2 to form the tangent of that angle.',
-'Use the Pythagorean theorem: AC = √[(10√37)² + (24√37)²]. Factor 37 out of the square root before simplifying.',
-'Tan X = 12/35, so the legs have ratio 12:35. With opposite leg 24, find the scale factor, scale the adjacent leg, and use the Pythagorean theorem. Add all three sides.',
-'Use SOH: sin A = opposite leg ÷ hypotenuse. Locate the leg across from A, and identify the longest side.',
-'Compute c = √(24² + 21²). The problem writes c = 3√d, so square both sides and divide the sum of the two squares by 9.',
-'Angles R and S are complementary in a right triangle. Use the cofunction relationship cos S = sin R and look for the matching expression.',
-'Divide the equilateral triangle perimeter 624 by 3. An altitude splits it into two 30-60-90 triangles. Half the side times √3 is the altitude; find the coefficient of √3.'
-],
-4:[
-'A reflection over the y-axis changes only the sign of x. Keep the original y-coordinate and reverse the horizontal position.',
-'A 90° counterclockwise rotation around the origin follows (x,y) → (−y,x). Swap the coordinates and negate the original y-coordinate.',
-'A 180° rotation about the origin changes the signs of BOTH coordinates. Apply (x,y) → (−x,−y) to the specified vertex.',
-'Start at B(1,3). A translation right 3 and down 2 adds 3 to x and subtracts 2 from y.',
-'Start at (3,3). Reflect across the x-axis by negating y. Then subtract 2 from the resulting x-coordinate.'
-],
-5:[
-'An isosceles triangle has two equal sides. Use perimeter = 83: subtract the two 24-inch sides to find the third side.',
-'The angle at V inside triangle UVS is 180 − 41. Find angle U using the triangle sum and the 29° angle. Since RT = TU, the two base angles of UTR are equal; subtract both from 180°.',
-'Match the triangle names in their stated order. Locate the vertex corresponding to J; congruent triangles have equal corresponding angles.',
-'Use the right triangle angle sum to find C: 180 − 90 − 18. Match C to its corresponding vertex in the other congruent triangle.',
-'Two pairs of corresponding angles are already known. For ASA, the side between the two angles must correspond and have equal length. Identify that included side in each triangle.'
-],
-6:[
-'Similar triangles preserve angle measures even when their side lengths differ. Match the vertex names in order to locate the corresponding angle.',
-'Find P from 180 − 90 − 18. Then match the corresponding angles using the given similarity statement.',
-'The length-to-width ratio is 35/10. Multiply the width increase of 7 by this ratio to find the length increase.',
-'Area scales with the square of a linear scale factor. Multiply 54 by 6², not just by 6.',
-'Use the similar triangles LMR and QPR. Set RQ/7 = 11/6. Solve for RQ and add LR = 7 to find LQ.',
-'CE = 2AE, so the full AC is 3AE. Since DE is parallel to BC, the small-to-large scale factor is 1/3. Set DE/162 = 1/3.',
-'Use the corresponding-side relationship XY/ZV = 6. Substitute XY = 102 and divide to isolate ZV.',
-'Match F to J using the similarity statement. Similar triangles have equal corresponding angles, so their sine ratios match.',
-'Find which angle in the other triangle corresponds to Z using the vertex order. The corresponding angle has the same measure, regardless of side-length scale.',
-'The linear scale factor is 1/10. Square that factor and multiply the original area of 600 by the result.',
-'An enlargement needs a positive scale factor greater than 1. Compare the numerator and denominator in each fraction to see which represents an increase.',
-'Find the complementary angles from the marked 32° and 58°. Match the equal angles in the two right triangles and use sine = opposite/hypotenuse to compare ratios.',
-'Find CD = √(8² + 6²). The larger-to-smaller linear factor is 18/6. Multiply CD by that factor to find CE.'
-],
-7:[
-'A rectangular prism has V = length × width × height. The width is 7 less than x, the length is x, and height is 9. Write the product and compare with the choices.',
-'Find the area ratio Y:X = 1450/58. Take its square root for the linear factor, then cube that factor for the volume ratio. Divide 1250 by the volume ratio and add the two volumes.',
-'Use surface area = 2(lw + lh + wh). Substitute 2(28×15 + 28×16 + 15×16) and evaluate.',
-'The diameter is 6, so halve it to get the radius. Substitute into V = (1/3)πr²h with height 22; enter the coefficient of π.',
-'The square base has area s². Write 2016 = 14s², divide by 14, then take the positive square root.',
-'For a cylinder, V = πr²h. Square each proposed radius multiplier, multiply by its proposed height multiplier, and find the product equal to 392.',
-'Let s be the square base side. Each prism has K = 2s² + 360s. Joining removes two square faces, so 2K − 2s² = (92/47)K. Rearrange to K = 47s², substitute, and solve for positive s.',
-'Halve the diameter to get radius 11. Substitute in V = πr²h using height 6. Multiply 11² by 6 and retain π.',
-'An open cube has five faces, not six. Find the area of one square face with side 29, then multiply by 5.',
-'For a prism, V = Bh. Use 432 = 24h and divide both sides by 24.'
-]};
+  "1": [
+    "Step 1: Use the triangle angle sum: a + 90° + 13° = 180°.\nStep 2: Subtract the two known angles: a = 180 − 90 − 13.\nStep 3: Calculate a and select the matching answer.",
+    "Step 1: Locate w and z. They are opposite angles formed by the same two intersecting lines (vertical angles).\nStep 2: Vertical angles have equal measures: z = w.\nStep 3: Use the given value of w. Do not subtract from 180°.",
+    "Step 1: Let x be the length of each of the equal parts.\nStep 2: Write the total length: 47 + x + x = 115, or 2x = 115 − 47.\nStep 3: Subtract 47 and divide by 2 to find x.",
+    "Step 1: The angles x and y are vertical angles, so set their expressions equal: 6k + 13 = 8k − 29.\nStep 2: Move the terms: 42 = 2k, so k = 21.\nStep 3: Substitute into y: y = 8(21) − 29 = 139°.\nStep 4: Angles y and z are same-side interior angles on parallel lines. Calculate z = 180 − 139.",
+    "Step 1: At the intersection of k and n, x and the 145° angle are directly opposite, not next to each other.\nStep 2: Opposite (vertical) angles have equal measures.\nStep 3: Choose the statement that says how x compares with the given angle.",
+    "Step 1: Angles 1 and 2 are opposite angles at the same intersection.\nStep 2: Vertical angles are congruent: m∠2 = m∠1.\nStep 3: Use the given measure of angle 1, not its supplement.",
+    "Step 1: An acute angle and an obtuse angle are supplementary: their sum is 180°. Find the obtuse-angle expression: 180 − (9x − 560) = 740 − 9x.\nStep 2: Add one acute angle and three obtuse angles: (9x − 560) + 3(740 − 9x).\nStep 3: Distribute the 3: 9x − 560 + 2220 − 27x.\nStep 4: Combine like terms and compare with −18x + w. The constant term is w; you do not need to solve for x.",
+    "Step 1: Since m and n are parallel, the angle corresponding to 33° at line m is also 33°.\nStep 2: That angle and x form a linear pair (a straight angle): x + 33 = 180.\nStep 3: Calculate x = 180 − 33.",
+    "Step 1: Transfer the 110° angle to its corresponding position at line s. Its measure stays 110°.\nStep 2: The corresponding angle and x form a straight angle: x + 110 = 180.\nStep 3: Subtract 110 from 180 to find x."
+  ],
+  "2": [
+    "Step 1: The area formula is A = πr², not the circumference formula 2πr.\nStep 2: Substitute the radius 43: A = π(43)².\nStep 3: Multiply 43 by 43, keep π, and choose the matching expression.",
+    "Step 1: Angle ROS has vertex O, the center of the circle. It is a central angle.\nStep 2: Central angle measure = intercepted arc measure.\nStep 3: Use the given arc RS measure directly; an inscribed angle, not a central angle, would be half.",
+    "Step 1: Circle form: (x − h)² + (y − k)² = r². The original equation gives center (0,1) and r² = 49.\nStep 2: A shift down 2 changes the center to (0, 1 − 2). The radius is unchanged.\nStep 3: Insert the new center into (x − 0)² + [y − (1 − 2)]² = 49. Simplify the sign inside the y-parentheses and match a choice.",
+    "Step 1: P is the center, so PQ and PR are radii: both are 9 inches.\nStep 2: The perimeter is PQ + PR + QR = 31. Substitute: 9 + 9 + QR = 31.\nStep 3: Calculate QR = 31 − 18.",
+    "Step 1: Read the center and radius from the original equation: center (−2,0), r = √9 = 3.\nStep 2: Move the center down 6 units: (−2, 0 − 6). Double the radius: r = 2(3).\nStep 3: Set up (x − (−2))² + (y − (0 − 6))² = [2(3)]².\nStep 4: Simplify the signs and squared radius (note that doubling r multiplies r² by 4); match the equation.",
+    "Step 1: Area = πr². Substitute 2.1 for the radius: A = π(2.1)².\nStep 2: The question writes area as bπ, so b is the number multiplying π.\nStep 3: Calculate 2.1 × 2.1. Enter that number only.",
+    "Step 1: Use A = πr² for each circle. The ratio is A_B/A_A = π(129n)² / [π(3n)²].\nStep 2: Cancel π and n² to obtain (129/3)² = 43².\nStep 3: Square 43 to find the area multiplier.",
+    "Step 1: Angle T = 2π/3 + 5π/12. Use denominator 12: 8π/12 + 5π/12 = 13π/12.\nStep 2: To convert radians to degrees, multiply by 180/π.\nStep 3: Cancel π: angle T = 13 × 180/12. Calculate the degree measure.",
+    "Step 1: A circle intersects the y-axis exactly once when it is tangent to that axis. The center's horizontal distance from x = 0 must equal the radius.\nStep 2: All choices have r² = 16, so r = √16.\nStep 3: For each equation (x − h)² + (y − k)² = 16, read h. Choose the one where |h| equals √16 (not where k equals the radius).",
+    "Step 1: The diameter endpoints are (2,4) and (2,14). The x-coordinates match, so this is a vertical diameter.\nStep 2: Diameter = |14 − 4| = 10.\nStep 3: The radius is half the diameter: r = 10/2. Calculate r."
+  ],
+  "3": [
+    "Step 1: Use SOH-CAH-TOA: tan x = opposite leg / adjacent leg.\nStep 2: The angle x is at the top of the triangle. Its opposite leg is the horizontal side; its adjacent leg is the vertical side.\nStep 3: Place the horizontal side length over the vertical side length and match the choice.",
+    "Step 1: cos K = adjacent/hypotenuse = 24/51, so take JK = 24 and KL = 51.\nStep 2: Find JL (the missing leg) with JL² = 51² − 24² = 2025.\nStep 3: For angle L, JL is the adjacent leg and KL is the hypotenuse. Calculate cos L = √2025 / 51.",
+    "Step 1: Use CAH: cos A = adjacent leg / hypotenuse.\nStep 2: At angle A, AC is the adjacent leg and AB is the hypotenuse (opposite the right angle).\nStep 3: Use the two labeled lengths, AC over AB, and match the ratio without finding the third side.",
+    "Step 1: The two legs are 2√2 and 6√2. The longest side, √80, is the hypotenuse.\nStep 2: Use triangle area = ½(base)(height): A = ½(2√2)(6√2).\nStep 3: Multiply the coefficients and use √2 × √2 = 2. Simplify ½ × 2 × 6 × 2.",
+    "Step 1: Use CAH: cos x = adjacent leg / hypotenuse.\nStep 2: The vertical leg touches x, and the slanted side is the hypotenuse (opposite the 90° angle).\nStep 3: Write the vertical side's labeled length over the slanted side's length. Enter the fraction.",
+    "Step 1: Angle A = 180 − 90 − 30 = 60°.\nStep 2: A 30-60-90 triangle has short leg = 54/2 = 27 and long leg = 27√3.\nStep 3: Use tan A = opposite/adjacent. The long leg is opposite A, so simplify (27√3)/27.",
+    "Step 1: AB and BC are the legs because angle B is 90°. AC is the hypotenuse.\nStep 2: AC² = (10√37)² + (24√37)² = 100(37) + 576(37) = 676(37).\nStep 3: Take the square root: AC = √676 × √37. Calculate √676 and keep √37.",
+    "Step 1: tan X = YZ/XZ = 12/35. Since YZ = 24, the side scale factor is 24/12 = 2.\nStep 2: XZ = 35(2) = 70. Use the Pythagorean theorem: XY = √(24² + 70²) = √5476.\nStep 3: Add all three sides: perimeter = 24 + 70 + √5476. Evaluate the square root and sum.",
+    "Step 1: Use SOH: sin A = opposite leg / hypotenuse.\nStep 2: BC is opposite angle A; AB is the hypotenuse because it is opposite the right angle at C.\nStep 3: Put BC's length over AB's length, then choose the matching fraction.",
+    "Step 1: Pythagorean theorem: c² = 24² + 21² = 576 + 441 = 1017.\nStep 2: The hypotenuse is written c = 3√d. Squaring gives c² = 9d.\nStep 3: Set 9d = 1017 and divide by 9 to find d.",
+    "Step 1: Angles R and S sum to 90°, so they are complementary.\nStep 2: Cofunction identity: cos(S) = sin(90° − S) = sin(R).\nStep 3: Choose the expression that matches the given sine of R; do not take its reciprocal.",
+    "Step 1: The triangle is equilateral, so each side is 624/3 = 208 cm.\nStep 2: An altitude splits the triangle into two 30-60-90 triangles. The short leg is 208/2.\nStep 3: The height equals (208/2)√3. The question writes the height as k√3, so calculate the coefficient k."
+  ],
+  "4": [
+    "Step 1: Reflecting across the y-axis negates x and keeps y: (x,y) → (−x,y).\nStep 2: Start with A(2,−5). The new point is (−(2), −5).\nStep 3: Simplify the sign on the first coordinate only; select the new point.",
+    "Step 1: A 90° counterclockwise rotation about the origin uses (x,y) → (−y,x).\nStep 2: Start with P(3,4). Move the old y-coordinate to the first position and negate it; move the old x-coordinate to the second position.\nStep 3: Substitute: (−(4), 3). Choose the resulting ordered pair.",
+    "Step 1: A 180° rotation about the origin uses (x,y) → (−x,−y).\nStep 2: All four original vertices have positive x- and y-coordinates, so all four images must have negative x- and y-coordinates.\nStep 3: Check which answer becomes one of the original four vertices if you negate both coordinates again.",
+    "Step 1: A translation right 3 and down 2 means (x,y) → (x + 3, y − 2).\nStep 2: Use B(1,3), not A or C. Substitute: B′ = (1 + 3, 3 − 2).\nStep 3: Calculate both coordinates and match the choice.",
+    "Step 1: Start with (3,3). Reflection over the x-axis uses (x,y) → (x,−y), giving (3,−3).\nStep 2: A translation 2 units left subtracts 2 from x only.\nStep 3: Final point = (3 − 2, −3). Simplify and select the coordinate pair."
+  ],
+  "5": [
+    "Step 1: Let x be the third side. The two congruent sides are each 24 inches.\nStep 2: Perimeter equation: 24 + 24 + x = 83, so 48 + x = 83.\nStep 3: Subtract 48 to find x.",
+    "Step 1: Angles UVS and RVS form a linear pair: ∠UVS = 180 − 41 = 139°.\nStep 2: In triangle UVS, ∠U = 180 − 139 − 29 = 12° because ∠VST is the same angle as ∠VSU.\nStep 3: In triangle UTR, RT = TU. The base angles at U and R are equal; each is 12°.\nStep 4: Find x at T using the triangle sum: x = 180 − 2(12).",
+    "Step 1: The triangle names give the correspondence: E ↔ J, F ↔ K, G ↔ L.\nStep 2: Congruent corresponding angles have equal measures.\nStep 3: Look up the given measure of the angle that matches J. Do not add or subtract angles.",
+    "Step 1: Angle B is 90° and angle A is 18°. Therefore ∠C = 180 − 90 − 18.\nStep 2: Congruent triangles ABC and DEF match C with F.\nStep 3: Calculate angle C; F has the same measure.",
+    "Step 1: We already know ∠B = ∠E and ∠C = ∠F. Two angles alone prove similarity, not congruence.\nStep 2: For ASA congruence, compare the corresponding sides between the two marked angles.\nStep 3: Identify the side connecting B and C and the matching side connecting E and F. Select the option that supplies both lengths, so you can compare them."
+  ],
+  "6": [
+    "Step 1: Similar figures have matching angle measures even when their side lengths are different.\nStep 2: Match P′ to P using the stated correspondence.\nStep 3: Use the given measure of its corresponding angle. The side-length multiplier of 3 does not change any angle.",
+    "Step 1: In right triangle PQR, ∠R = 90° and ∠Q = 18°. Write ∠P = 180 − 90 − 18.\nStep 2: Since the triangles are similar and P corresponds to S, ∠S = ∠P.\nStep 3: Calculate the missing angle and choose the matching value.",
+    "Step 1: Keep length/width = 35/10 = 3.5.\nStep 2: If width increases by 7, the length must also increase by the same ratio: ΔL/7 = 3.5.\nStep 3: Multiply 3.5 × 7 and choose the increase (not decrease).",
+    "Step 1: A linear scale factor of 6 multiplies both the length and width by 6.\nStep 2: Area scale factor = 6² = 36.\nStep 3: New area = 54 × 36. Calculate the product.",
+    "Step 1: The parallel sides LM and PQ and the vertical angles at R establish similar triangles LMR and QPR.\nStep 2: Corresponding sides MR ↔ RP and LR ↔ RQ give RQ/7 = 11/6.\nStep 3: Cross-multiply: 6(RQ) = 77, so RQ = 77/6.\nStep 4: LQ = LR + RQ = 7 + 77/6. Change 7 to 42/6 and add the numerators.",
+    "Step 1: CE = 2AE, so AC = AE + CE = 3AE.\nStep 2: DE is parallel to BC, so triangles ADE and ABC are similar. Their side ratios give DE/BC = AE/AC = 1/3.\nStep 3: Substitute BC = 162: DE/162 = 1/3. Calculate DE = 162/3.",
+    "Step 1: The given ratio is XY : ZV = 6 : 1. This means XY = 6(ZV).\nStep 2: Substitute XY = 102: 102 = 6(ZV).\nStep 3: Divide both sides by 6 to find ZV.",
+    "Step 1: In similar triangles, corresponding angle measures are equal. The problem states F ↔ J.\nStep 2: Therefore ∠F = ∠J, and their sine values are equal.\nStep 3: Choose the expression matching the given sin(F); the side lengths may differ, but the ratios stay the same.",
+    "Step 1: Use the correspondence X ↔ R, Y ↔ S, Z ↔ T.\nStep 2: Similarity preserves angle measures, even though 2XY = RS.\nStep 3: Use the given measure of the angle corresponding to T; do not double or halve it.",
+    "Step 1: The model has a linear scale factor of 1/10.\nStep 2: Area scales by the square of the linear factor: (1/10)² = 1/100.\nStep 3: Model area = 600 × (1/100). Evaluate.",
+    "Step 1: An enlarged triangle must have side lengths greater than the original lengths, so the scale factor k must be greater than 1.\nStep 2: For positive fractions, k > 1 only when the numerator exceeds the denominator.\nStep 3: Compare the listed fractions with 1; reject 1, 0 and any fraction less than 1.",
+    "Step 1: In triangle ABC, BC/AB = sin(32°) because BC is opposite ∠A and AB is the hypotenuse.\nStep 2: Find ∠E in triangle DEF: 180 − 90 − 58 = 32°.\nStep 3: Use sine at E: identify the side opposite E and the hypotenuse (opposite right angle F). Write their ratio and match an option.",
+    "Step 1: In smaller right triangle CBD, CD² = 8² + 6² = 100, so CD = 10.\nStep 2: Because BD is parallel to AE, triangles CBD and CAE are similar. Scale factor = AE/BD = 18/6 = 3.\nStep 3: The corresponding hypotenuse is CE = 10 × 3. Calculate its length."
+  ],
+  "7": [
+    "Step 1: For a rectangular prism, V = length × width × height.\nStep 2: The length is x, the width is x − 7 (7 less than the length), and the height is 9.\nStep 3: Substitute into V = (length)(width)(height) and choose the equivalent expression. Do not add the dimensions.",
+    "Step 1: Find the surface-area ratio Y:X = 1450/58 = 25.\nStep 2: Linear scale factor = √25 = 5. Volume scale factor = 5³ = 125.\nStep 3: Y has volume 1250, so X has volume 1250/125.\nStep 4: The question asks for both volumes together: calculate 1250 + 1250/125.",
+    "Step 1: Surface area of a rectangular prism: SA = 2(lw + lh + wh), because there are two of each rectangular face.\nStep 2: Substitute: SA = 2(28×15 + 28×16 + 15×16).\nStep 3: Multiply each pair to get 420, 448 and 240. Add them and double the sum.",
+    "Step 1: Cone volume: V = (1/3)πr²h. The diameter is 6, so r = 6/2 = 3.\nStep 2: Substitute: V = (1/3)π(3²)(22) = (1/3)(9)(22)π.\nStep 3: The question writes V = nπ. Evaluate (9 × 22)/3 to get n.",
+    "Step 1: The base is a square with side s, so its area is s². Volume = base area × height.\nStep 2: Substitute: 2016 = 14s². Divide by 14: s² = 144.\nStep 3: Take the positive square root of 144 to find the base edge.",
+    "Step 1: Cylinder volume = πr²h. If radius is multiplied by a and height by b, the volume multiplier is a²b.\nStep 2: Test each proposed pair by squaring its radius multiplier and multiplying by the height multiplier.\nStep 3: For example, the first choice gives 8² × 7 = 448, which is not 392. Find the choice whose product equals 392.",
+    "Step 1: Let s be a side of the square base. The two square faces and four side faces give K = 2s² + 4(90s) = 2s² + 360s.\nStep 2: Gluing removes two square faces, so 2K − 2s² = (92/47)K.\nStep 3: Rearrange: 2s² = (2/47)K, so K = 47s². Substitute: 2s² + 360s = 47s².\nStep 4: Subtract 2s² and divide by positive s: 360 = 45s. Divide by 45 to find s.",
+    "Step 1: Cylinder volume: V = πr²h. The diameter is 22, so r = 11.\nStep 2: Substitute V = π(11²)(6) = 121 × 6 × π.\nStep 3: Multiply 121 by 6 and retain π; select the matching expression.",
+    "Step 1: The box has no lid, so there are 5 exterior square faces, not 6.\nStep 2: One square face has area 29² = 841 square inches.\nStep 3: Total exterior area = 5 × 841. Calculate the product.",
+    "Step 1: For a cylinder, volume = base area × height, so V = Bh.\nStep 2: Substitute V = 432 and B = 24: 432 = 24h.\nStep 3: Divide 432 by 24 to find the height."
+  ]
+};
 const challenge = {
 1:'Rewrite equations as y = mx + b. Compare slopes, using the same slope for parallel lines and the negative reciprocal for perpendicular lines. Horizontal and vertical lines are perpendicular.',
 2:'For the first wheel solve r² = 81. For the second wheel calculate (150/360) × 2 × 12. For the last wheel divide 146 by 2.',
@@ -109,7 +110,7 @@ function mount(root,room,index,{store=state,save=saveProgress,locked=()=>false,a
  const key=room+'-'+index;
  const wrap=document.createElement('div');wrap.className='question-hint';wrap.dataset.roomHint=String(room);
  const button=document.createElement('button');button.type='button';button.className='hint-button';
- const info=document.createElement('p');info.className='hint-text';info.textContent=message;
+ const info=document.createElement('p');info.className='hint-text';info.style.whiteSpace='pre-line';info.style.lineHeight='1.65';info.textContent=message;
  let opened=!preview&&seen(store,key);
  const name=index==='challenge'?'challenge':'question '+index;
  wrap.refreshHint=()=>{
